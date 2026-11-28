@@ -1,6 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import '@fontsource/archivo-black';
+import '@fontsource-variable/source-sans-3';
+
 import { App } from '@/app/App';
 import '@/app/styles/global.css';
 
