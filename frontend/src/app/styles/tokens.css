@@ -1,18 +1,42 @@
 /* Design tokens: the single source of colors, spacing and typography. */
 :root {
-  /* Colors */
-  --color-primary: #16a36a;
-  --color-primary-hover: #12895a;
-  --color-primary-dark: #103d2e;
-  --color-primary-soft: #e8f6ef;
-  --color-bg: #f5f7f5;
+  /* Brand */
+  --color-primary: #18804a;
+  --color-primary-hover: #13693c;
+  --color-primary-dark: #0f3d27;
+  --color-primary-soft: #eaf5ee;
+
+  /* Surfaces */
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f5f8f6;
   --color-surface: #ffffff;
-  --color-text: #0f1f18;
-  --color-text-muted: #5b6b63;
-  --color-border: #e3e8e4;
+
+  /* Text */
+  --color-text: #17211b;
+  --color-text-secondary: #3b4842;
+  --color-text-muted: #55635b;
+  --color-text-inverse: #ffffff;
+
+  /* Borders */
+  --color-border: #dde6e0;
+  --color-border-strong: #c5d3ca;
+  --color-border-input: #a9b8b0;
+
+  /* Feedback */
+  --color-danger: #a3361f;
+
+  /* Order statuses */
+  --status-success-bg: #ddf0e3;
+  --status-success-text: #0f5a31;
+  --status-warning-bg: #fff3d6;
+  --status-warning-text: #6b4a00;
+  --status-warning-accent: #e0a400;
+  --status-danger-bg: #f3e1dc;
+  --status-danger-text: #8a2a14;
 
   /* Typography */
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Archivo Black', 'Arial Black', sans-serif;
+  --font-body: 'Source Sans 3 Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
   --font-size-lg: 1.25rem;
@@ -31,13 +55,10 @@
   --space-24: 96px;
 
   /* Shape */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-sm: 4px;
   --radius-full: 999px;
-  --shadow-sm: 0 1px 2px rgb(16 61 46 / 0.06);
-  --shadow-md: 0 8px 24px rgb(16 61 46 / 0.08);
+  --shadow-card: 0 8px 24px rgb(15 61 39 / 0.12);
 
   /* Layout */
-  --container-max-width: 1200px;
+  --container-max-width: 1740px;
 }
