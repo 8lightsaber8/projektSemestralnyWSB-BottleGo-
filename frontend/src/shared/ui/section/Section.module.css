@@ -1,0 +1,21 @@
+.section {
+  padding-block: var(--section-padding);
+}
+
+.default {
+  background-color: var(--color-bg);
+}
+
+.soft {
+  background-color: var(--color-primary-soft);
+}
+
+.brand {
+  color: var(--color-text-inverse);
+  background-color: var(--color-primary);
+}
+
+.dark {
+  color: var(--color-text-inverse);
+  background-color: var(--color-primary-dark);
+}

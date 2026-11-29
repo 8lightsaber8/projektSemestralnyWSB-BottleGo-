@@ -54,6 +54,8 @@
   --space-16: 64px;
   --space-24: 96px;
 
+  --section-padding: clamp(var(--space-12), 5vw, var(--space-24));
+
   /* Shape */
   --radius-sm: 4px;
   --radius-full: 999px;
@@ -61,4 +63,5 @@
 
   /* Layout */
   --container-max-width: 1740px;
+  --container-padding: clamp(20px, 4.6875vw, 90px);
 }
