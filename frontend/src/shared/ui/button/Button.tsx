@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 import styles from './Button.module.css';
+import { cn } from '@/shared/lib/cn';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'inverse' | 'inverseOutline';
 
@@ -14,9 +15,7 @@ export type ButtonProps = ComponentProps<'button'> & {
 export function Button(props: ButtonProps) {
   const { variant = 'primary', size = 'md', fullWidth, children, className, type = 'button', ...rest } = props;
 
-  const classList = [styles.button, styles[variant], styles[size], fullWidth && styles.fullWidth, className];
-
-  const buttonClassName = classList.filter(value => Boolean(value)).join(' ');
+  const buttonClassName = cn(styles.button, styles[variant], styles[size], fullWidth && styles.fullWidth, className);
 
   return (
     <button className={buttonClassName} type={type} {...rest}>
