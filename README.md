@@ -54,6 +54,18 @@ src/
 
 Imports from `src` use the `@/` alias, e.g. `import { HomePage } from '@/pages/home'`.
 
+## Styling
+
+- **CSS Modules**: each component has its own `*.module.css` file, so class names never collide.
+- **Design tokens only**: colors, spacing, fonts and sizes come from CSS variables in `src/app/styles/tokens.css`. No raw values like `#18804a` in component styles.
+- **Mobile-first**: base styles target small screens; larger screens are added with `min-width` media queries.
+- **Fluid sizing with `clamp()`**: spacing and font sizes that should scale with the screen use `clamp(min, preferred, max)` instead of extra breakpoints. The preferred value is in `vw` and is calculated from the 1920px design: `max value / 1920 × 100`.
+
+  ```css
+  /* 20px on small screens, grows with the viewport, 90px at 1920px and wider */
+  --container-padding: clamp(20px, 4.6875vw, 90px);
+  ```
+
 ## Git workflow
 
 - `main` is protected: changes land only through pull requests.
