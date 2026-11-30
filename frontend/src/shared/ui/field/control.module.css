@@ -1,0 +1,47 @@
+/* Shared styles for Input, Select and Textarea */
+.control {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+
+  font-family: var(--font-body);
+  font-size: var(--font-size-md);
+  line-height: 1.375;
+  color: var(--color-text);
+
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-sm);
+
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.control::placeholder {
+  color: var(--color-text-muted);
+}
+
+.control:hover:not(:disabled, :focus-visible) {
+  border-color: var(--color-text-muted);
+}
+
+.control:focus-visible {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.control[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.control[aria-invalid='true']:focus-visible {
+  outline-color: var(--color-danger);
+}
+
+.control:disabled {
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
