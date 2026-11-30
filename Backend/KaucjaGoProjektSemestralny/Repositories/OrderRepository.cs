@@ -1,0 +1,31 @@
+using KaucjaGoProjektSemestralny.Data;
+using KaucjaGoProjektSemestralny.Entities;
+using KaucjaGoProjektSemestralny.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+namespace KaucjaGoProjektSemestralny.Repositories;
+
+public class OrderRepository : IOrderRepository
+{
+    private readonly AppDbContext _dbContext;
+
+    public OrderRepository(AppDbContext dbContext) =>
+        _dbContext = dbContext;
+
+    public async Task AddAsync(Order order) =>
+        await _dbContext.Orders.AddAsync(order);
+
+    public async Task SaveChangesAsync() =>
+        await _dbContext.SaveChangesAsync();
+
+    public async Task<Order?> GetByIdAsync(Guid id) =>
+        await _dbContext.Orders
+            .Include(o => o.OrderItems)
+            .FirstOrDefaultAsync(o => o.Id == id);
+
+    public async Task<List<Order>> GetAllAsync() =>
+        await _dbContext.Orders
+            .AsNoTracking()
+            .Include(o => o.OrderItems)
+            .ToListAsync();
+}
