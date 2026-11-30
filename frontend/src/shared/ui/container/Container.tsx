@@ -1,6 +1,8 @@
 import type { ComponentProps } from 'react';
-import styles from './Container.module.css';
+
 import { cn } from '@/shared/lib/cn';
+
+import styles from './Container.module.css';
 
 export type ContainerProps = ComponentProps<'div'>;
 

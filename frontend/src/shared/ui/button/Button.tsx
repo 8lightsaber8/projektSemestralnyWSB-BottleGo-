@@ -1,6 +1,8 @@
 import type { ComponentProps } from 'react';
-import styles from './Button.module.css';
+
 import { cn } from '@/shared/lib/cn';
+
+import styles from './Button.module.css';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'inverse' | 'inverseOutline';
 
