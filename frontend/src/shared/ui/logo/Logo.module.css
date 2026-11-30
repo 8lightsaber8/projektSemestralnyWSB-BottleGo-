@@ -1,0 +1,30 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.logo:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+.text {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.default {
+  color: var(--color-primary-dark);
+}
+
+.inverse {
+  color: var(--color-text-inverse);
+}
+
+.inverse:focus-visible {
+  outline-color: var(--color-text-inverse);
+}
