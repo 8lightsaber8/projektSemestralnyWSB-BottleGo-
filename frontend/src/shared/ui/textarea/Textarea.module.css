@@ -1,0 +1,4 @@
+.textarea {
+  min-height: var(--space-24);
+  resize: vertical;
+}

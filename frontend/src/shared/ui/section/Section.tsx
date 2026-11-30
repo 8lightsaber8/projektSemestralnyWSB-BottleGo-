@@ -1,6 +1,8 @@
 import type { ComponentProps } from 'react';
-import { Container } from '@/shared/ui/container';
+
 import { cn } from '@/shared/lib/cn';
+import { Container } from '@/shared/ui/container';
+
 import styles from './Section.module.css';
 
 export type SectionTone = 'default' | 'soft' | 'brand' | 'dark';
