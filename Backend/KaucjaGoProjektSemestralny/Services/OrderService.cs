@@ -4,15 +4,20 @@ using KaucjaGoProjektSemestralny.Contracts.Orders;
 using KaucjaGoProjektSemestralny.Data;
 using KaucjaGoProjektSemestralny.Dtos;
 using KaucjaGoProjektSemestralny.Enums;
+using KaucjaGoProjektSemestralny.Exceptions;
 
 namespace KaucjaGoProjektSemestralny.Services;
 
 public class OrderService : IOrderService
 {
     private readonly IOrderRepository _orderRepository;
+    private readonly IUserRepository _userRepository;
 
-    public OrderService(IOrderRepository orderRepository) =>
+    public OrderService(IOrderRepository orderRepository, IUserRepository userRepository)
+    {
         _orderRepository = orderRepository;
+        _userRepository = userRepository;
+    }
 
     public async Task<OrderResponse> CreateAsync(CreateOrderRequest request, Guid clientId)
     {
@@ -63,6 +68,26 @@ public class OrderService : IOrderService
         var orders = await _orderRepository.GetAllAsync();
         return orders.Select(MapToDto).ToList();
     }
+
+    public async Task<OrderResponse?> AssignCourierAsync(Guid orderId, Guid courierId)
+    {
+        var order = await _orderRepository.GetByIdAsync(orderId);
+        if (order is null)
+            return null;
+        var user = await _userRepository.GetByIdAsync(courierId);
+        if (user is null)
+            return null;
+        if (user.Role != UserRole.Courier)
+            throw new CourierRoleException("Your role is not a courier");
+        if (order.Status != OrderStatus.Created)
+            throw new OrderConflictException("Only created orders can be assigned.");
+        order.CourierId = user.Id;
+        order.Status = OrderStatus.Assigned;
+        order.AssignedAt = DateTime.UtcNow;
+        await _orderRepository.SaveChangesAsync();
+        return MapToDto(order);
+    }
+
     private static decimal GetDepositPerUnit(PackagingType packagingType)
     {
         return packagingType switch
@@ -72,6 +97,7 @@ public class OrderService : IOrderService
             _ => throw new ArgumentOutOfRangeException(nameof(packagingType))
         };
     }
+
 
     private static OrderResponse MapToDto(Order order)
     {

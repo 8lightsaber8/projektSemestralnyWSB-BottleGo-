@@ -1,9 +1,9 @@
-using KaucjaGoProjektSemestralny.Entities;
-using KaucjaGoProjektSemestralny.Services;
-using KaucjaGoProjektSemestralny.Interfaces;
 using KaucjaGoProjektSemestralny.Contracts.Orders;
-using Microsoft.AspNetCore.Mvc;
 using KaucjaGoProjektSemestralny.Dtos;
+using KaucjaGoProjektSemestralny.Exceptions;
+using KaucjaGoProjektSemestralny.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+using KaucjaGoProjektSemestralny.Exceptions;
 
 namespace KaucjaGoProjektSemestralny.Controllers;
 
@@ -22,8 +22,7 @@ public class OrdersController : ApiControllerBase
         [FromQuery] Guid clientId)
     {
         var dto = await _orderService.CreateAsync(request, clientId);
-        return CreatedAtAction(nameof(Get), new { id = dto.Id }, dto);
-        
+        return CreatedAtAction(nameof(GetAsync), new { id = dto.Id }, dto);
     }
 
     [HttpGet]
@@ -32,12 +31,33 @@ public class OrdersController : ApiControllerBase
         var result = await _orderService.GetAllOrdersAsync();
         return Ok(result);
     }
-    
-    [HttpGet]
-    [Route("/api/orders/{id:guid}")]
-    public async Task<ActionResult<OrderResponse>> Get(Guid id)
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<OrderResponse>> GetAsync(Guid id)
     {
         var dto = await _orderService.GetByIdAsync(id);
         return dto is null ? NotFoundProblem("Order not found") : Ok(dto);
+    }
+
+    [HttpPost("{orderId:guid}/assign")]
+    public async Task<ActionResult<OrderResponse>> AssignAsync(
+        Guid orderId,
+        AssignOrderRequest request)
+    {
+        try
+        {
+            var dto = await _orderService.AssignCourierAsync(orderId, request.CourierId);
+            return dto is null
+                ? NotFoundProblem("Order or courier not found")
+                : Ok(dto);
+        }
+        catch (OrderConflictException ex)
+        {
+            return BadRequestProblem(ex.Message);
+        }
+        catch (CourierRoleException ex)
+        {
+            return ConflictProblem(ex.Message);
+        }
     }
 }
