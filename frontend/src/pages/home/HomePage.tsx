@@ -1,9 +1,14 @@
 import styles from './HomePage.module.css';
+import { Header } from '@/widgets/header';
 
 export function HomePage() {
   return (
-    <main className={styles.page}>
-      <h1 className={styles.title}>BottleGo</h1>
-    </main>
+    <>
+      <Header />
+
+      <main className={styles.page}>
+        <h1 className={styles.title}>BottleGo</h1>
+      </main>
+    </>
   );
 }

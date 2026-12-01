@@ -1,0 +1,178 @@
+/* ---------- Top bar ---------- */
+.topBar {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-inverse);
+  background-color: var(--color-primary-dark);
+}
+
+.topBarInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 36px;
+}
+
+.topBarText {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.topBarLinks {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.topBarLink:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Main bar ---------- */
+.mainBar {
+  position: relative; /* the mobile menu is positioned against this element */
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mainBarInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  min-height: 72px;
+}
+
+/* ---------- Burger button (mobile only) ---------- */
+.burger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+}
+
+.burger:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Menu: navigation + actions ---------- */
+/* Mobile: hidden until opened, then drops down under the main bar */
+.menu {
+  display: none;
+}
+
+.menuOpen {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-4) var(--container-padding) var(--space-6);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+}
+
+.navList {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+}
+
+.navLink {
+  display: block;
+  padding-block: var(--space-3); /* bigger tap area on phones */
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  transition: color 0.15s ease;
+}
+
+.navLink:hover {
+  color: var(--color-primary);
+}
+
+.navLink:focus-visible,
+.loginLink:focus-visible,
+.topBarLink:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.loginLink {
+  padding-block: var(--space-3);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.loginLink:hover {
+  color: var(--color-primary);
+}
+
+.navLink,
+.loginLink {
+  white-space: nowrap;
+}
+
+/* ---------- Desktop ---------- */
+/* 1024px, not 768px: at 768–1023px the full menu doesn't fit in one row, so tablets keep the burger.
+   CSS variables can't be used in media queries, so the value is written directly. */
+@media (min-width: 1024px) {
+  .burger {
+    display: none;
+  }
+
+  /* The menu is always visible and becomes a normal row again */
+  .menu,
+  .menuOpen {
+    position: static;
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  .navList {
+    flex-direction: row;
+    gap: var(--space-6);
+  }
+
+  .navLink,
+  .loginLink {
+    padding-block: var(--space-2);
+  }
+
+  .actions {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-6);
+  }
+}
