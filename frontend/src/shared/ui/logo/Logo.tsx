@@ -22,16 +22,17 @@ export type LogoTone = 'default' | 'inverse';
 export type LogoProps = {
   className?: string;
   tone?: LogoTone;
+  withIcon?: boolean;
 };
 
 export function Logo(props: LogoProps) {
-  const { className, tone = 'default' } = props;
+  const { className, tone = 'default', withIcon = true } = props;
 
   const logoClassName = cn(styles.logo, styles[tone], className);
 
   return (
     <a href="/" className={logoClassName}>
-      <LogoIcon />
+      {withIcon && <LogoIcon />}
       <span className={styles.text}>BottleGo</span>
     </a>
   );
