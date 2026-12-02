@@ -1,0 +1,49 @@
+.hero {
+  padding-block: clamp(var(--space-12), 8vw, 160px);
+}
+
+.inner {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.eyebrow {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-text-inverse) 80%, transparent);
+}
+
+.title {
+  font-size: var(--font-size-hero);
+  line-height: 1;
+}
+
+.subtitle {
+  max-width: 760px;
+  font-size: clamp(var(--font-size-lg), 1.5vw, 1.75rem);
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--color-text-inverse) 85%, transparent);
+}
+
+.card {
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+}
+
+@media (min-width: 1024px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr) clamp(420px, 36vw, 600px);
+    align-items: center;
+    gap: var(--space-16);
+  }
+}
