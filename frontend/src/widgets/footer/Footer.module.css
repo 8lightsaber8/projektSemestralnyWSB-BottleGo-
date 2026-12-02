@@ -1,6 +1,7 @@
 .footer {
   color: var(--color-text-inverse);
   background-color: var(--color-primary-dark);
+  border-top: 1px solid color-mix(in srgb, var(--color-text-inverse) 15%, transparent);
 }
 
 .top {
