@@ -4,5 +4,8 @@ public enum LedgerEntryType
 {
     DepositReturn,
     CourierPayment,
-    PlatformFee
+    PlatformFee,
+    PickupFee,
+    CourierDepositCollected,
+    SubscriptionFee
 }

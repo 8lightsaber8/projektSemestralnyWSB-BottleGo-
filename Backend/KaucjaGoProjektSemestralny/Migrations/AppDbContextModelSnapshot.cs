@@ -40,7 +40,7 @@ namespace KaucjaGoProjektSemestralny.Migrations
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("UserId")
+                    b.Property<Guid?>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -89,6 +89,9 @@ namespace KaucjaGoProjektSemestralny.Migrations
                     b.Property<DateTime?>("PickedUpAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal?>("PickupFee")
+                        .HasColumnType("numeric");
+
                     b.Property<decimal?>("PlatformFee")
                         .HasColumnType("numeric");
 
@@ -103,11 +106,19 @@ namespace KaucjaGoProjektSemestralny.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<decimal?>("TariffFee")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("TariffId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ClientId");
 
                     b.HasIndex("CourierId");
+
+                    b.HasIndex("TariffId");
 
                     b.ToTable("Orders");
                 });
@@ -117,6 +128,9 @@ namespace KaucjaGoProjektSemestralny.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<int?>("AcceptedQuantity")
+                        .HasColumnType("integer");
 
                     b.Property<decimal>("DepositPerUnit")
                         .HasColumnType("numeric");
@@ -130,11 +144,38 @@ namespace KaucjaGoProjektSemestralny.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("RejectedQuantity")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("OrderId");
 
                     b.ToTable("OrderItems");
+                });
+
+            modelBuilder.Entity("KaucjaGoProjektSemestralny.Entities.Tariff", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("MinimumItems")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("MonthlyFee")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("PickupFee")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Tariff");
                 });
 
             modelBuilder.Entity("KaucjaGoProjektSemestralny.Entities.User", b =>
@@ -183,9 +224,7 @@ namespace KaucjaGoProjektSemestralny.Migrations
 
                     b.HasOne("KaucjaGoProjektSemestralny.Entities.User", "User")
                         .WithMany("LedgerEntries")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UserId");
 
                     b.Navigation("Order");
 
@@ -204,9 +243,17 @@ namespace KaucjaGoProjektSemestralny.Migrations
                         .WithMany("CourierOrders")
                         .HasForeignKey("CourierId");
 
+                    b.HasOne("KaucjaGoProjektSemestralny.Entities.Tariff", "Tariff")
+                        .WithMany("Orders")
+                        .HasForeignKey("TariffId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Client");
 
                     b.Navigation("Courier");
+
+                    b.Navigation("Tariff");
                 });
 
             modelBuilder.Entity("KaucjaGoProjektSemestralny.Entities.OrderItem", b =>
@@ -225,6 +272,11 @@ namespace KaucjaGoProjektSemestralny.Migrations
                     b.Navigation("LedgerEntries");
 
                     b.Navigation("OrderItems");
+                });
+
+            modelBuilder.Entity("KaucjaGoProjektSemestralny.Entities.Tariff", b =>
+                {
+                    b.Navigation("Orders");
                 });
 
             modelBuilder.Entity("KaucjaGoProjektSemestralny.Entities.User", b =>

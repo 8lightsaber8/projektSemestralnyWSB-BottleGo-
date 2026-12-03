@@ -1,7 +1,6 @@
 using KaucjaGoProjektSemestralny.Entities;
 using KaucjaGoProjektSemestralny.Services;
 using KaucjaGoProjektSemestralny.Interfaces;
-using KaucjaGoProjektSemestralny.Contracts.Orders;
 using Microsoft.AspNetCore.Mvc;
 using KaucjaGoProjektSemestralny.Dtos;
 namespace KaucjaGoProjektSemestralny.Controllers;

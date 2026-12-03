@@ -2,6 +2,7 @@ namespace KaucjaGoProjektSemestralny.Enums;
 
 public enum PackagingType
 {
-    Bottle,
-    Can
+    PlasticBottle,
+    MetalCan,
+    ReusableGlassBottle
 }

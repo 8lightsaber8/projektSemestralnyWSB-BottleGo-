@@ -1,6 +1,5 @@
 using KaucjaGoProjektSemestralny.Interfaces;
 using KaucjaGoProjektSemestralny.Entities;
-using KaucjaGoProjektSemestralny.Contracts.Orders;
 using KaucjaGoProjektSemestralny.Data;
 using KaucjaGoProjektSemestralny.Dtos;
 using KaucjaGoProjektSemestralny.Enums;

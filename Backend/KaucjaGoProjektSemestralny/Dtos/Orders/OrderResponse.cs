@@ -1,7 +1,7 @@
 using KaucjaGoProjektSemestralny.Enums;
-using KaucjaGoProjektSemestralny.Entities;
+using KaucjaGoProjektSemestralny.Dtos.Orders;
 
-namespace KaucjaGoProjektSemestralny.Dtos;
+namespace KaucjaGoProjektSemestralny.Dtos.OrderItems;
 
 public record OrderResponse(
     Guid Id,
@@ -18,4 +18,6 @@ public record OrderResponse(
     DateTime? AssignedAt,
     DateTime? PickedUpAt,
     DateTime? CompletedAt,
-    List<OrderItemResponse> OrderItems);
+    List<OrderItemResponse> OrderItems,
+    decimal? PickupFee,
+    decimal? TarifFee);
