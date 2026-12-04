@@ -13,14 +13,6 @@
   gap: var(--space-8);
 }
 
-.eyebrow {
-  font-size: var(--font-size-md);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-text-inverse) 80%, transparent);
-}
-
 .title {
   font-size: var(--font-size-hero);
   line-height: 1;

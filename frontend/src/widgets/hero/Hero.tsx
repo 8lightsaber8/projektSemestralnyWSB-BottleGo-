@@ -1,5 +1,6 @@
 import { Tabs } from '@/shared/ui/tabs';
 import { Section } from '@/shared/ui/section';
+import { Eyebrow } from '@/shared/ui/eyebrow';
 
 import { BookingForm } from './BookingForm';
 import { CourierTeaser } from './CourierTeaser';
@@ -11,7 +12,7 @@ export function Hero() {
     <Section tone="brand" className={styles.hero}>
       <div className={styles.inner}>
         <div className={styles.content}>
-          <p className={styles.eyebrow}>Deposit bottle pickup · Warsaw</p>
+          <Eyebrow tone="inverse">Deposit bottle pickup · Warsaw</Eyebrow>
           <h1 className={styles.title}>Your empties, picked up. Your deposit, back.</h1>
           <p className={styles.subtitle}>
             Book a pickup for your deposit bottles and cans. A courier nearby collects them from your door and the

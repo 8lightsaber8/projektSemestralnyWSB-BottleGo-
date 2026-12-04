@@ -1,0 +1,14 @@
+.eyebrow {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.default {
+  color: var(--color-primary);
+}
+
+.inverse {
+  color: color-mix(in srgb, var(--color-text-inverse) 80%, transparent);
+}
