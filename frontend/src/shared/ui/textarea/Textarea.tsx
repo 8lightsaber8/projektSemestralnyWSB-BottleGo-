@@ -8,14 +8,14 @@ import styles from './Textarea.module.css';
 export type TextareaProps = ComponentProps<'textarea'> & Omit<FieldProps, 'children' | 'id'>;
 
 export function Textarea(props: TextareaProps) {
-  const { id, label, hint, error, className, ...rest } = props;
+  const { id, label, hint, error, className, hideLabel, ...rest } = props;
 
   const { elementId: textareaId, describedBy, isInvalid } = useField({ id, hint, error });
 
   const textareaClassName = cn(controlStyles.control, styles.textarea, className);
 
   return (
-    <Field id={textareaId} label={label} hint={hint} error={error}>
+    <Field id={textareaId} label={label} hint={hint} error={error} hideLabel={hideLabel}>
       <textarea
         id={textareaId}
         className={textareaClassName}
