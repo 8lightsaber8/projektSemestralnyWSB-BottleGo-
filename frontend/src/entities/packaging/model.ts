@@ -5,3 +5,9 @@ export const PACKAGING_TYPES = [
 ] as const satisfies readonly { id: string; label: string; rateMinor: number }[];
 
 export type PackagingId = (typeof PACKAGING_TYPES)[number]['id'];
+
+export type PackagingQuantities = Record<PackagingId, number>;
+
+export function calculateDepositMinor(quantityInputs: PackagingQuantities): number {
+  return PACKAGING_TYPES.reduce((sum, { id, rateMinor }) => sum + quantityInputs[id] * rateMinor, 0);
+}

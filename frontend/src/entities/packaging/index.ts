@@ -1,2 +1,2 @@
-export { PACKAGING_TYPES } from './model';
-export type { PackagingId } from './model';
+export { PACKAGING_TYPES, calculateDepositMinor } from './model';
+export type { PackagingId, PackagingQuantities } from './model';
