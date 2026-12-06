@@ -1,1 +1,1 @@
-export { DepositCalculator } from './DepositCalculator';
+export { DepositInfo } from './DepositInfo';
