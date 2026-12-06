@@ -1,6 +1,7 @@
 import { cn } from '@/shared/lib/cn';
 
 import styles from './AcceptedPackaging.module.css';
+import { SectionHeading } from '@/shared/ui/section-heading';
 
 type PackagingGroup = {
   title: string;
@@ -66,10 +67,7 @@ function CrossIcon({ className }: IconProps) {
 export function AcceptedPackaging() {
   return (
     <div className={styles.root}>
-      <div className={styles.heading}>
-        <h2 className={styles.title}>What we accept</h2>
-        <p className={styles.subtitle}>Only packaging with the deposit mark on the label.</p>
-      </div>
+      <SectionHeading title="What we accept" subtitle="Only packaging with the deposit mark on the label." />
 
       <div className={styles.groups}>
         {PACKAGING_GROUPS.map(({ title, tone, items }) => (

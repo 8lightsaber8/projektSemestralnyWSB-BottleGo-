@@ -10,6 +10,7 @@ import { formatMoney } from '@/shared/lib/formatMoney';
 import { Input } from '@/shared/ui/input';
 
 import styles from './DepositCalculator.module.css';
+import { SectionHeading } from '@/shared/ui/section-heading';
 
 const MIN_QUANTITY = 0;
 const MAX_QUANTITY = 9999;
@@ -45,10 +46,7 @@ export function DepositCalculator() {
 
   return (
     <div className={styles.root}>
-      <div className={styles.heading}>
-        <h2 className={styles.title}>Deposit calculator</h2>
-        <p className={styles.subtitle}>Rates of the Polish deposit system.</p>
-      </div>
+      <SectionHeading title="Deposit calculator" subtitle="Rates of the Polish deposit system." />
       <div className={styles.card}>
         <table className={styles.table}>
           <thead>
