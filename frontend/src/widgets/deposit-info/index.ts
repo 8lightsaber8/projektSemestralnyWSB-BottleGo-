@@ -1,0 +1,1 @@
+export { DepositInfo } from './DepositInfo';

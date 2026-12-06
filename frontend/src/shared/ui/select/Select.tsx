@@ -11,14 +11,14 @@ export type SelectProps = ComponentProps<'select'> &
   };
 
 export function Select(props: SelectProps) {
-  const { children, id, label, hint, error, className, ...rest } = props;
+  const { children, id, label, hint, error, className, hideLabel, ...rest } = props;
 
   const { elementId: selectId, describedBy, isInvalid } = useField({ id, hint, error });
 
   const selectClassName = cn(controlStyles.control, styles.select, className);
 
   return (
-    <Field id={selectId} label={label} hint={hint} error={error}>
+    <Field id={selectId} label={label} hint={hint} error={error} hideLabel={hideLabel}>
       <select
         id={selectId}
         className={selectClassName}
