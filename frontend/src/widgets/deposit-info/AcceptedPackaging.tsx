@@ -1,7 +1,7 @@
 import { cn } from '@/shared/lib/cn';
+import { SectionHeading } from '@/shared/ui/section-heading';
 
 import styles from './AcceptedPackaging.module.css';
-import { SectionHeading } from '@/shared/ui/section-heading';
 
 type PackagingGroup = {
   title: string;

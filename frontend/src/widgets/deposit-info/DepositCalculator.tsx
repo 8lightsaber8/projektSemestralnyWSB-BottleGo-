@@ -8,9 +8,9 @@ import {
 } from '@/entities/packaging';
 import { formatMoney } from '@/shared/lib/formatMoney';
 import { Input } from '@/shared/ui/input';
+import { SectionHeading } from '@/shared/ui/section-heading';
 
 import styles from './DepositCalculator.module.css';
-import { SectionHeading } from '@/shared/ui/section-heading';
 
 const MIN_QUANTITY = 0;
 const MAX_QUANTITY = 9999;
