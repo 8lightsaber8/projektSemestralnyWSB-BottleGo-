@@ -1,8 +1,14 @@
+using System.Text;
 using KaucjaGoProjektSemestralny.Data;
 using KaucjaGoProjektSemestralny.Services;
 using KaucjaGoProjektSemestralny.Interfaces;
 using KaucjaGoProjektSemestralny.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using KaucjaGoProjektSemestralny.Configuration;
+using KaucjaGoProjektSemestralny.Entities;
+using Microsoft.AspNetCore.Identity;
 
 const string FrontendCorsPolicy = "Frontend";
 
@@ -10,6 +16,16 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddProblemDetails();
+var jwtOptions = builder.Configuration
+                     .GetSection("Jwt")
+                     .Get<JwtOptions>()
+                 ?? throw new InvalidOperationException("JWT configuration is missing.");
+
+if (string.IsNullOrWhiteSpace(jwtOptions.SecretKey) ||
+    Encoding.UTF8.GetByteCount(jwtOptions.SecretKey) < 32)
+{
+    throw new InvalidOperationException("JWT SecretKey must contain at least 32 bytes.");
+}
 builder.Services.AddControllers();
 builder.Services.AddCors(options =>
 {
@@ -20,14 +36,36 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod();
     });
 });
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtOptions.Issuer,
+            ValidAudience = jwtOptions.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtOptions.SecretKey))
+        };
+    });
+builder.Services.AddAuthorization();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITariffRepository, TariffRepository>();
 builder.Services.AddScoped<ITariffService, TariffService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.Configure<JwtOptions>(
+    builder.Configuration.GetSection("Jwt"));
 var app = builder.Build();
 app.UseCors(FrontendCorsPolicy);
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
