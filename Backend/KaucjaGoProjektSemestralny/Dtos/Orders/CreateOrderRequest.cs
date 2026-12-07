@@ -5,6 +5,7 @@ namespace KaucjaGoProjektSemestralny.Dtos.Orders;
 
 
 public record CreateOrderRequest(
+    Guid TariffId,
     [Required, StringLength(150, MinimumLength = 3)]
     string Street,
 

@@ -8,6 +8,7 @@ public class AppDbContext : DbContext
     public DbSet<OrderItem> OrderItems { get; set; }
     public DbSet<Order> Orders { get; set; }
     public DbSet<LedgerEntry> LedgerEntries { get; set; }
+    public DbSet<Tariff> Tariffs { get; set; }
     public AppDbContext(DbContextOptions<AppDbContext> options) :  base(options) {}
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

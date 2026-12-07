@@ -1,6 +1,9 @@
+using KaucjaGoProjektSemestralny.Dtos.Tariffs;
 namespace KaucjaGoProjektSemestralny.Interfaces;
 
-public class ITariffService
+public interface ITariffService
 {
-    
+    Task<TariffResponse> CreateAsync(CreateTariffRequest request);
+    Task<TariffResponse?> GetByIdAsync(Guid id);
+    Task<List<TariffResponse>> GetAllTariffsAsync();
 }

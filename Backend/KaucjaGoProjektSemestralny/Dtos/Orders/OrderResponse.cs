@@ -20,4 +20,5 @@ public record OrderResponse(
     DateTime? CompletedAt,
     List<OrderItemResponse> OrderItems,
     decimal? PickupFee,
-    decimal? TarifFee);
+    decimal? TarifFee,
+    Guid TariffId);

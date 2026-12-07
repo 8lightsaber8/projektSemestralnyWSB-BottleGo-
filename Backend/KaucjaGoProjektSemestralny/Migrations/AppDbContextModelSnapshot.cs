@@ -175,7 +175,7 @@ namespace KaucjaGoProjektSemestralny.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Tariff");
+                    b.ToTable("Tariffs");
                 });
 
             modelBuilder.Entity("KaucjaGoProjektSemestralny.Entities.User", b =>

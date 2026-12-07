@@ -9,4 +9,5 @@ public interface IOrderRepository
     Task<List<Order>> GetAllAsync();
     Task SaveChangesAsync();
     Task<Order?> GetByIdAsync(Guid id);
+    Task<List<Order>> GetAvailableAsync();
 }

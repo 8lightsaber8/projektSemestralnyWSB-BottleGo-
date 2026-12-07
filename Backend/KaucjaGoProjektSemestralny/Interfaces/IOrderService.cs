@@ -10,7 +10,8 @@ public interface IOrderService
     Task<OrderResponse> CreateAsync(CreateOrderRequest request, Guid clientId);
     Task<OrderResponse?> GetByIdAsync(Guid id);
     Task<List<OrderResponse>> GetAllOrdersAsync();
-    Task<OrderResponse?> AssignCourierAsync(Guid orderId, Guid courierId);
-    Task<OrderResponse?> PickupOrderAsync(Guid orderId, PickupOrderRequest request);
-    Task<OrderResponse?> CompleteOrderAsync(Guid orderId, Guid courierId);
+    Task<OrderResponse> TakeOrderAsync(Guid orderId, Guid courierId);
+    Task<OrderResponse> PickupOrderAsync(Guid orderId, PickupOrderRequest request);
+    Task<OrderResponse> CompleteOrderAsync(Guid orderId, Guid courierId);
+    Task<List<OrderResponse>> GetAvailableOrdersAsync();
 }

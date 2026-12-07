@@ -6,6 +6,7 @@ using KaucjaGoProjektSemestralny.Enums;
 using KaucjaGoProjektSemestralny.Exceptions;
 using KaucjaGoProjektSemestralny.Dtos.OrderItems;
 using KaucjaGoProjektSemestralny.Dtos.Orders;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace KaucjaGoProjektSemestralny.Services;
 
@@ -13,17 +14,30 @@ public class OrderService : IOrderService
 {
     private readonly IOrderRepository _orderRepository;
     private readonly IUserRepository _userRepository;
+    private readonly ITariffRepository _tariffRepository;
 
-    public OrderService(IOrderRepository orderRepository, IUserRepository userRepository)
+    public OrderService(IOrderRepository orderRepository, IUserRepository userRepository,
+        ITariffRepository tariffRepository)
     {
         _orderRepository = orderRepository;
         _userRepository = userRepository;
+        _tariffRepository = tariffRepository;
     }
 
     public async Task<OrderResponse> CreateAsync(CreateOrderRequest request, Guid clientId)
     {
         if (request.Items is null || request.Items.Count == 0)
             throw new ArgumentException("Order must contain at least one item");
+        var tariff = await _tariffRepository.GetByIdAsync(request.TariffId);
+
+        if (tariff is null)
+            throw new NotFoundException("Tariff not found");
+        if (request.Items.Any(item => item.Quantity <= 0))
+            throw new ArgumentOutOfRangeException(nameof(request.Items));
+        var totalItems = request.Items.Sum(item => item.Quantity);
+        if (totalItems < tariff.MinimumItems)
+            throw new OrderConflictException(
+                $"Order does not meet the minimum item requirement of {tariff.MinimumItems}.");
         var order = new Order
         {
             Id = Guid.NewGuid(),
@@ -34,18 +48,18 @@ public class OrderService : IOrderService
             City = request.City,
             PostalCode = request.PostalCode,
             Notes = request.Notes,
+            TariffId = tariff.Id,
+            TariffFee = tariff.PickupFee
         };
         foreach (var item in request.Items)
         {
-            if (item.Quantity <= 0)
-                throw new ArgumentOutOfRangeException(nameof(item.Quantity));
             var depositPerUnit = GetDepositPerUnit(item.PackagingType);
             var orderItem = new OrderItem
             {
                 Id = Guid.NewGuid(),
                 Order = order,
                 OrderId = order.Id,
-                DepositPerUnit =  depositPerUnit,
+                DepositPerUnit = depositPerUnit,
                 Quantity = item.Quantity,
                 PackagingType = item.PackagingType
             };
@@ -70,14 +84,14 @@ public class OrderService : IOrderService
         return orders.Select(MapToDto).ToList();
     }
 
-    public async Task<OrderResponse?> AssignCourierAsync(Guid orderId, Guid courierId)
+    public async Task<OrderResponse> TakeOrderAsync(Guid orderId, Guid courierId)
     {
         var order = await _orderRepository.GetByIdAsync(orderId);
         if (order is null)
-            return null;
+            throw new NotFoundException("Order not found");
         var courier = await _userRepository.GetByIdAsync(courierId);
         if (courier is null)
-            return null;
+            throw new NotFoundException("Courier not found");
         if (courier.Role != UserRole.Courier)
             throw new CourierRoleException("Your role is not a courier");
         if (order.Status != OrderStatus.Created)
@@ -89,14 +103,14 @@ public class OrderService : IOrderService
         return MapToDto(order);
     }
 
-    public async Task<OrderResponse?> PickupOrderAsync(Guid orderId, PickupOrderRequest request)
+    public async Task<OrderResponse> PickupOrderAsync(Guid orderId, PickupOrderRequest request)
     {
         var order = await _orderRepository.GetByIdAsync(orderId);
         if (order is null)
             throw new NotFoundException("Order not found");
         var user = await _userRepository.GetByIdAsync(request.CourierId);
         if (!order.OrderItems.Any())
-            throw new ArgumentException("Order has no items");
+            throw new InvalidOperationException("Order has no items");
         if (user is null)
             throw new NotFoundException("Courier not found");
         if (request.Items is null)
@@ -130,21 +144,11 @@ public class OrderService : IOrderService
         return MapToDto(order);
     }
 
-    public async Task<OrderResponse?> CompleteOrderAsync(Guid orderId, Guid courierId)
+    public async Task<OrderResponse> CompleteOrderAsync(Guid orderId, Guid courierId)
     {
         var order = await _orderRepository.GetByIdAsync(orderId);
         if (order is null)
             throw new NotFoundException("Order not found");
-        if (order.Status != OrderStatus.PickedUp)
-            throw new OrderConflictException("Order is not picked up");
-        if (order.OrderItems.Any(item =>
-                item.AcceptedQuantity == null || item.RejectedQuantity == null))
-        {
-            throw new ArgumentException("All order items must have accepted and rejected quantities");
-        }
-
-        if (!order.OrderItems.Any())
-            throw new ArgumentException("Order has no items");
         var courier = await _userRepository.GetByIdAsync(courierId);
         if (courier is null)
             throw new NotFoundException("Courier not found");
@@ -152,13 +156,25 @@ public class OrderService : IOrderService
             throw new CourierRoleException("Your role is not a courier");
         if (order.CourierId != courierId)
             throw new WrongCourierException("This is not your order");
+        if (order.Status != OrderStatus.PickedUp)
+            throw new OrderConflictException("Order is not picked up");
+        if (order.OrderItems.Any(item =>
+                item.AcceptedQuantity == null || item.RejectedQuantity == null))
+        {
+            throw new InvalidOperationException("All order items must have accepted and rejected quantities");
+        }
+
+        if (!order.OrderItems.Any())
+            throw new InvalidOperationException("Order has no items");
+        if (order.TariffFee is null)
+            throw new InvalidOperationException("Order tariff fee is missing");
         var total = order.OrderItems.Sum(item => item.AcceptedQuantity!.Value * item.DepositPerUnit);
         order.DepositAmount = total;
-        var acceptedItems = order.OrderItems.Sum(item =>
+        var totalAcceptedQuantity = order.OrderItems.Sum(item =>
             item.AcceptedQuantity!.Value);
         var pickupFee = Math.Min(order.TariffFee.Value, order.DepositAmount.Value);
         order.PickupFee = pickupFee;
-        var courierEarnings = 7.00m + 0.04m * acceptedItems;
+        var courierEarnings = 7.00m + 0.04m * totalAcceptedQuantity;
         order.CourierEarnings = courierEarnings;
         var platformFee = pickupFee - courierEarnings;
         order.PlatformFee = platformFee;
@@ -219,6 +235,12 @@ public class OrderService : IOrderService
         return MapToDto(order);
     }
 
+    public async Task<List<OrderResponse>> GetAvailableOrdersAsync()
+    {
+        var orders = await _orderRepository.GetAvailableAsync();
+        return orders.Select(MapToDto).ToList();
+    }
+
     private static decimal GetDepositPerUnit(PackagingType packagingType)
     {
         return packagingType switch
@@ -250,7 +272,8 @@ public class OrderService : IOrderService
             order.CompletedAt,
             order.OrderItems.Select(MapToDto).ToList(),
             order.PickupFee,
-            order.TariffFee);
+            order.TariffFee,
+            order.TariffId);
     }
 
     private static OrderItemResponse MapToDto(OrderItem orderItem)

@@ -1,5 +1,6 @@
 using KaucjaGoProjektSemestralny.Data;
 using KaucjaGoProjektSemestralny.Entities;
+using KaucjaGoProjektSemestralny.Enums;
 using KaucjaGoProjektSemestralny.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,5 +28,11 @@ public class OrderRepository : IOrderRepository
         await _dbContext.Orders
             .AsNoTracking()
             .Include(o => o.OrderItems)
+            .ToListAsync();
+
+    public async Task<List<Order>> GetAvailableAsync() =>
+        await _dbContext.Orders
+            .Include(o => o.OrderItems)
+            .Where(o => o.Status == OrderStatus.Created)
             .ToListAsync();
 }

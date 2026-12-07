@@ -23,8 +23,7 @@ public class OrdersController : ApiControllerBase
         Guid clientId)
     {
         var dto = await _orderService.CreateAsync(request, clientId);
-        return CreatedAtRoute(nameof(GetAsync), new { id = dto.Id }, dto);
-    }
+        return CreatedAtAction(nameof(GetAsync), new { id = dto.Id }, dto);    }
 
     [HttpGet]
     public async Task<ActionResult<List<OrderResponse>>> GetAllOrdersAsync()
@@ -41,64 +40,14 @@ public class OrdersController : ApiControllerBase
     }
 
     [HttpPost("{orderId:guid}/assign")]
-    public async Task<ActionResult<OrderResponse>> AssignAsync(
+    public async Task<ActionResult<OrderResponse>> TakeOrderAsync(
         Guid orderId,
         [FromBody] AssignOrderRequest request)
     {
         try
         {
-            var dto = await _orderService.AssignCourierAsync(orderId, request.CourierId);
-            return dto is null
-                ? NotFoundProblem("Order or courier not found")
-                : Ok(dto);
-        }
-        catch (OrderConflictException ex)
-        {
-            return ConflictProblem(ex.Message);
-        }
-        catch (CourierRoleException ex)
-        {
-            return Problem(statusCode: 403, title: "You do not have permission", detail: ex.Message);
-        }
-    }
-
-    [HttpPost("{orderId:guid}/pickup")]
-    public async Task<ActionResult<OrderResponse?>> PickupAsync(
-        Guid orderId,
-        [FromBody] PickupOrderRequest request)
-    {
-        try
-        {
-            var dto = await _orderService.PickupOrderAsync(orderId, request);
-            return dto is NotFoundException
-                ? NotFoundProblem("Order or courier not found")
-                : Ok(dto);
-        }
-        catch (OrderConflictException ex)
-        {
-            return ConflictProblem(ex.Message);
-        }
-        catch (CourierRoleException ex)
-        {
-            return Problem(statusCode: 403, title: "You do not have permission", detail: ex.Message);
-        }
-        catch (WrongCourierException ex)
-        {
-            return Problem(statusCode: 403, title: "This is not your order", detail: ex.Message);
-        }
-    }
-
-    [HttpPost("{orderId:guid}/complete")]
-    public async Task<ActionResult<OrderResponse>> CompleteAsync(
-        Guid orderId,
-        [FromQuery] Guid courierId)
-    {
-        try
-        {
-            var dto = await _orderService.CompleteOrderAsync(orderId, courierId);
-            return dto is null
-                ? NotFoundProblem("Order or courier not found")
-                : Ok(dto);
+            var dto = await _orderService.TakeOrderAsync(orderId, request.CourierId);
+            return Ok(dto);
         }
         catch (OrderConflictException ex)
         {
@@ -116,6 +65,73 @@ public class OrdersController : ApiControllerBase
         {
             return NotFoundProblem(ex.Message);
         }
+        catch (ArgumentException ex)
+        {
+            return BadRequestProblem(ex.Message);
+        }
 
+    }
+
+    [HttpPost("{orderId:guid}/pickup")]
+    public async Task<ActionResult<OrderResponse>> PickupAsync(
+        Guid orderId,
+        [FromBody] PickupOrderRequest request)
+    {
+        try
+        {
+            var dto = await _orderService.PickupOrderAsync(orderId, request);
+            return Ok(dto);
+        }
+        catch (OrderConflictException ex)
+        {
+            return ConflictProblem(ex.Message);
+        }
+        catch (CourierRoleException ex)
+        {
+            return Problem(statusCode: 403, title: "You do not have permission", detail: ex.Message);
+        }
+        catch (WrongCourierException ex)
+        {
+            return Problem(statusCode: 403, title: "This is not your order", detail: ex.Message);
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFoundProblem(ex.Message);
+        }
+    }
+
+    [HttpPost("{orderId:guid}/complete")]
+    public async Task<ActionResult<OrderResponse>> CompleteAsync(
+        Guid orderId,
+        [FromQuery] Guid courierId)
+    {
+        try
+        {
+            var dto = await _orderService.CompleteOrderAsync(orderId, courierId);
+            return Ok(dto);
+        }
+        catch (OrderConflictException ex)
+        {
+            return ConflictProblem(ex.Message);
+        }
+        catch (CourierRoleException ex)
+        {
+            return Problem(statusCode: 403, title: "You do not have permission", detail: ex.Message);
+        }
+        catch (WrongCourierException ex)
+        {
+            return Problem(statusCode: 403, title: "This is not your order", detail: ex.Message);
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFoundProblem(ex.Message);
+        }
+    }
+
+    [HttpGet("available-orders")]
+    public async Task<ActionResult<List<OrderResponse>>> GetAvailableOrdersAsync()
+    {
+        var result = await _orderService.GetAvailableOrdersAsync();
+        return Ok(result);
     }
 }
