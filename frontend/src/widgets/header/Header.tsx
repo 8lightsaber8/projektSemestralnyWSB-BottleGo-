@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
 
+import { cn } from '@/shared/lib/cn';
+import { buttonClassName } from '@/shared/ui/button';
 import { Container } from '@/shared/ui/container';
 import { Logo } from '@/shared/ui/logo';
-import { buttonClassName } from '@/shared/ui/button';
-import { cn } from '@/shared/lib/cn';
 
 import styles from './Header.module.css';
 

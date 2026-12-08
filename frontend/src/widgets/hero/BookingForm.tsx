@@ -1,6 +1,6 @@
+import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Select } from '@/shared/ui/select';
-import { Button } from '@/shared/ui/button';
 
 import styles from './BookingForm.module.css';
 

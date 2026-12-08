@@ -1,6 +1,6 @@
-import { Logo } from '@/shared/ui/logo';
-import { Container } from '@/shared/ui/container';
 import { CONTACT_EMAIL } from '@/shared/config/contacts';
+import { Container } from '@/shared/ui/container';
+import { Logo } from '@/shared/ui/logo';
 
 import styles from './Footer.module.css';
 

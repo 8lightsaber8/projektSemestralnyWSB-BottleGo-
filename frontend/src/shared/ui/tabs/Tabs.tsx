@@ -1,4 +1,5 @@
-import { useId, useRef, useState, type ReactNode, type KeyboardEvent } from 'react';
+import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'react';
+
 import { getTabIds } from './getTabIds';
 
 import styles from './Tabs.module.css';

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { PLANS, type Plan } from '@/entities/plan';
+import { type Plan, PLANS } from '@/entities/plan';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/formatMoney';
 import { ArrowLink } from '@/shared/ui/arrow-link';

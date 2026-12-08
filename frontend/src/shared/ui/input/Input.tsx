@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 
 import { cn } from '@/shared/lib/cn';
-import { controlStyles, Field, useField, type FieldProps } from '@/shared/ui/field';
+import { controlStyles, Field, type FieldProps, useField } from '@/shared/ui/field';
 
 import styles from './Input.module.css';
 

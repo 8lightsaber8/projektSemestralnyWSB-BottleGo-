@@ -1,5 +1,5 @@
-import { Eyebrow } from '@/shared/ui/eyebrow';
 import { ArrowLink } from '@/shared/ui/arrow-link';
+import { Eyebrow } from '@/shared/ui/eyebrow';
 import { Section } from '@/shared/ui/section';
 
 import styles from './Audiences.module.css';

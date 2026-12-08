@@ -1,6 +1,6 @@
-import { Tabs } from '@/shared/ui/tabs';
-import { Section } from '@/shared/ui/section';
 import { Eyebrow } from '@/shared/ui/eyebrow';
+import { Section } from '@/shared/ui/section';
+import { Tabs } from '@/shared/ui/tabs';
 
 import { BookingForm } from './BookingForm';
 import { CourierTeaser } from './CourierTeaser';

@@ -1,5 +1,5 @@
-import { Section } from '@/shared/ui/section';
 import { buttonClassName } from '@/shared/ui/button';
+import { Section } from '@/shared/ui/section';
 
 import styles from './CtaBanner.module.css';
 

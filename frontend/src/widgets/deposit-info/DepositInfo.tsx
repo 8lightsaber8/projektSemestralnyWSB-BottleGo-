@@ -1,7 +1,7 @@
 import { Section } from '@/shared/ui/section';
 
-import { DepositCalculator } from './DepositCalculator';
 import { AcceptedPackaging } from './AcceptedPackaging';
+import { DepositCalculator } from './DepositCalculator';
 
 import styles from './DepositInfo.module.css';
 

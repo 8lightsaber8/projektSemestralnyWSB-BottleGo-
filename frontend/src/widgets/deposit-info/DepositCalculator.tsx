@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
 import {
-  PACKAGING_TYPES,
   calculateDepositMinor,
+  PACKAGING_TYPES,
   type PackagingId,
   type PackagingQuantities,
 } from '@/entities/packaging';
