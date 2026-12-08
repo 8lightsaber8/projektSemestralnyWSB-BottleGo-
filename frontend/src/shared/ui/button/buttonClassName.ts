@@ -2,7 +2,7 @@ import { cn } from '@/shared/lib/cn';
 
 import styles from './Button.module.css';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'inverse' | 'inverseOutline';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'inverse' | 'inverseOutline';
 
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
