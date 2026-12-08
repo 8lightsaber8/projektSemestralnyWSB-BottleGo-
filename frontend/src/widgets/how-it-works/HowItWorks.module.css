@@ -4,10 +4,6 @@
   gap: var(--space-12);
 }
 
-.title {
-  font-size: clamp(var(--font-size-xl), 2.7vw, 3.25rem);
-}
-
 .list {
   display: grid;
   gap: var(--space-12);

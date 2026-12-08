@@ -1,4 +1,5 @@
 import { Section } from '@/shared/ui/section';
+import { SectionHeading } from '@/shared/ui/section-heading';
 
 import styles from './HowItWorks.module.css';
 
@@ -18,7 +19,7 @@ export function HowItWorks() {
   return (
     <Section id="how-it-works">
       <div className={styles.inner}>
-        <h2 className={styles.title}>How a pickup works</h2>
+        <SectionHeading title="How a pickup works" />
         <ol className={styles.list}>
           {PICKUP_STEPS.map(({ title, text }, index) => (
             <li key={title} className={styles.step}>

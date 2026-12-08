@@ -5,6 +5,7 @@ import { Hero } from '@/widgets/hero';
 import { Audiences } from '@/widgets/audiences';
 import { HowItWorks } from '@/widgets/how-it-works';
 import { DepositInfo } from '@/widgets/deposit-info';
+import { PricingOverview } from '@/widgets/pricing-overview';
 
 export function HomePage() {
   return (
@@ -16,6 +17,7 @@ export function HomePage() {
         <Audiences />
         <HowItWorks />
         <DepositInfo />
+        <PricingOverview />
       </main>
 
       <CtaBanner />
