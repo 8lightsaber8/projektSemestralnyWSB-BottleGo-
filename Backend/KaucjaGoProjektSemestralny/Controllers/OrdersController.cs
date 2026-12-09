@@ -4,6 +4,9 @@ using KaucjaGoProjektSemestralny.Dtos;
 using KaucjaGoProjektSemestralny.Exceptions;
 using KaucjaGoProjektSemestralny.Interfaces;
 using KaucjaGoProjektSemestralny.Dtos.Pickup;
+using KaucjaGoProjektSemestralny.Enums;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KaucjaGoProjektSemestralny.Controllers;
@@ -17,36 +20,61 @@ public class OrdersController : ApiControllerBase
     public OrdersController(IOrderService orderService) =>
         _orderService = orderService;
 
+    [Authorize(Roles = nameof(UserRole.Client))]
     [HttpPost]
     public async Task<ActionResult<OrderResponse>> CreateAsync(
-        [FromBody] CreateOrderRequest request,
-        Guid clientId)
+        [FromBody] CreateOrderRequest request)
     {
-        var dto = await _orderService.CreateAsync(request, clientId);
-        return CreatedAtAction(nameof(GetAsync), new { id = dto.Id }, dto);    }
+        var clientId = Guid.Parse(
+            User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
+        var dto = await _orderService.CreateAsync(request, clientId);
+
+        return CreatedAtRoute(
+            "GetOrderById",
+            new { id = dto.Id },
+            dto);
+    }
+
+    [Authorize]
     [HttpGet]
     public async Task<ActionResult<List<OrderResponse>>> GetAllOrdersAsync()
     {
-        var result = await _orderService.GetAllOrdersAsync();
+        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        if (!Enum.TryParse<UserRole>(
+                User.FindFirstValue(ClaimTypes.Role),
+                out var userRole))
+        {
+            return Forbid();
+        }
+
+        var result = await _orderService.GetAllOrdersAsync(userId, userRole);
         return Ok(result);
     }
 
-    [HttpGet("{id:guid}")]
+    [Authorize(Roles = $"{nameof(UserRole.Admin)},{nameof(UserRole.Client)},{nameof(UserRole.Courier)}")]
+    [HttpGet("{id:guid}", Name = "GetOrderById")]
     public async Task<ActionResult<OrderResponse>> GetAsync(Guid id)
     {
-        var dto = await _orderService.GetByIdAsync(id);
-        return dto is null ? NotFoundProblem("Order not found") : Ok(dto);
+        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        if (!Enum.TryParse<UserRole>(
+                User.FindFirstValue(ClaimTypes.Role),
+                out var userRole))
+        {
+            return Forbid();
+        }
+        var result = await _orderService.GetByIdAsync(id, userId, userRole);
+        return Ok(result);
     }
 
+    [Authorize(Roles = nameof(UserRole.Courier))]
     [HttpPost("{orderId:guid}/assign")]
-    public async Task<ActionResult<OrderResponse>> TakeOrderAsync(
-        Guid orderId,
-        [FromBody] AssignOrderRequest request)
+    public async Task<ActionResult<OrderResponse>> TakeOrderAsync(Guid orderId)
     {
         try
         {
-            var dto = await _orderService.TakeOrderAsync(orderId, request.CourierId);
+            var courierId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var dto = await _orderService.TakeOrderAsync(orderId, courierId);
             return Ok(dto);
         }
         catch (OrderConflictException ex)
@@ -69,9 +97,9 @@ public class OrdersController : ApiControllerBase
         {
             return BadRequestProblem(ex.Message);
         }
-
     }
 
+    [Authorize(Roles = nameof(UserRole.Courier))]
     [HttpPost("{orderId:guid}/pickup")]
     public async Task<ActionResult<OrderResponse>> PickupAsync(
         Guid orderId,
@@ -79,7 +107,12 @@ public class OrdersController : ApiControllerBase
     {
         try
         {
-            var dto = await _orderService.PickupOrderAsync(orderId, request);
+            var courierId = Guid.Parse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            var dto = await _orderService.PickupOrderAsync(
+                orderId, courierId, request);
+
             return Ok(dto);
         }
         catch (OrderConflictException ex)
@@ -100,13 +133,16 @@ public class OrdersController : ApiControllerBase
         }
     }
 
+    [Authorize(Roles = nameof(UserRole.Courier))]
     [HttpPost("{orderId:guid}/complete")]
     public async Task<ActionResult<OrderResponse>> CompleteAsync(
-        Guid orderId,
-        [FromQuery] Guid courierId)
+        Guid orderId
+    )
     {
         try
         {
+            var courierId = Guid.Parse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier)!);
             var dto = await _orderService.CompleteOrderAsync(orderId, courierId);
             return Ok(dto);
         }
@@ -128,6 +164,7 @@ public class OrdersController : ApiControllerBase
         }
     }
 
+    [Authorize(Roles = nameof(UserRole.Courier))]
     [HttpGet("available-orders")]
     public async Task<ActionResult<List<OrderResponse>>> GetAvailableOrdersAsync()
     {

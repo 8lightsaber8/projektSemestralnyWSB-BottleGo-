@@ -35,4 +35,16 @@ public class OrderRepository : IOrderRepository
             .Include(o => o.OrderItems)
             .Where(o => o.Status == OrderStatus.Created)
             .ToListAsync();
+    public async Task<List<Order>> GetByClientIdAsync(Guid clientId) =>
+        await _dbContext.Orders
+            .AsNoTracking()
+            .Include(o => o.OrderItems)
+            .Where(o => o.ClientId == clientId)
+            .ToListAsync();
+    public async Task<List<Order>> GetByCourierIdAsync(Guid courierId) =>
+        await _dbContext.Orders
+            .AsNoTracking()
+            .Include(o => o.OrderItems)
+            .Where(o => o.CourierId == courierId)
+            .ToListAsync();
 }

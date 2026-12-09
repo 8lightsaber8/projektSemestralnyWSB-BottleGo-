@@ -10,4 +10,6 @@ public interface IOrderRepository
     Task SaveChangesAsync();
     Task<Order?> GetByIdAsync(Guid id);
     Task<List<Order>> GetAvailableAsync();
+    Task<List<Order>> GetByClientIdAsync(Guid clientId);
+    Task<List<Order>> GetByCourierIdAsync(Guid courierId);
 }

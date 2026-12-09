@@ -29,7 +29,8 @@ public class UserService : IUserService
 
     public async Task<LoginResponse> LoginAsync(LoginRequest request)
     {
-        var user = await _userRepository.GetByEmailAsync(request.Email);
+        var normalizedEmail = request.Email.Trim().ToLowerInvariant();
+        var user = await _userRepository.GetByEmailAsync(normalizedEmail);
         if (user is null)
             throw new InvalidCredentialsException("Invalid email or password");
         var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);

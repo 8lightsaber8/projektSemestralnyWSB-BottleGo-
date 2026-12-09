@@ -1,12 +1,10 @@
 using KaucjaGoProjektSemestralny.Interfaces;
 using KaucjaGoProjektSemestralny.Entities;
-using KaucjaGoProjektSemestralny.Dtos;
 using KaucjaGoProjektSemestralny.Dtos.Pickup;
 using KaucjaGoProjektSemestralny.Enums;
 using KaucjaGoProjektSemestralny.Exceptions;
 using KaucjaGoProjektSemestralny.Dtos.OrderItems;
 using KaucjaGoProjektSemestralny.Dtos.Orders;
-using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace KaucjaGoProjektSemestralny.Services;
 
@@ -72,15 +70,57 @@ public class OrderService : IOrderService
         return MapToDto(order);
     }
 
-    public async Task<OrderResponse?> GetByIdAsync(Guid id)
+    public async Task<OrderResponse> GetByIdAsync(Guid id, Guid userId, UserRole userRole)
     {
         var order = await _orderRepository.GetByIdAsync(id);
-        return order is null ? null : MapToDto(order);
+        if (order is null)
+        {
+            throw new NotFoundException("Order not found");
+        }
+        if (userRole == UserRole.Admin)
+        {
+        }
+        else if (userRole == UserRole.Client &&
+                 order.ClientId != userId)
+        {
+            throw new ForbiddenException("You cannot access this order");
+        }
+        else if (userRole == UserRole.Courier &&
+                 order.CourierId != userId)
+        {
+            throw new ForbiddenException("You cannot access this order");
+        }
+        else if (userRole != UserRole.Client &&
+                 userRole != UserRole.Courier)
+        {
+            throw new ForbiddenException("Invalid user role");
+        }
+        return MapToDto(order);
     }
 
-    public async Task<List<OrderResponse>> GetAllOrdersAsync()
+    public async Task<List<OrderResponse>> GetAllOrdersAsync(Guid userId, UserRole userRole)
     {
-        var orders = await _orderRepository.GetAllAsync();
+        var orders = new List<Order>();
+        if (userId == Guid.Empty)
+        {
+            throw new ForbiddenException("UserId is empty");
+        }
+
+        if (userRole == UserRole.Admin)
+        {
+            orders = await _orderRepository.GetAllAsync();
+        }
+        else if (userRole == UserRole.Courier)
+        {
+            orders = await _orderRepository.GetByCourierIdAsync(userId);
+        }
+        else if (userRole == UserRole.Client)
+        {
+            orders = await _orderRepository.GetByClientIdAsync(userId);
+        }
+        else
+            throw new ForbiddenException("Invalid user role");
+
         return orders.Select(MapToDto).ToList();
     }
 
@@ -103,12 +143,12 @@ public class OrderService : IOrderService
         return MapToDto(order);
     }
 
-    public async Task<OrderResponse> PickupOrderAsync(Guid orderId, PickupOrderRequest request)
+    public async Task<OrderResponse> PickupOrderAsync(Guid orderId, Guid courierId, PickupOrderRequest request)
     {
         var order = await _orderRepository.GetByIdAsync(orderId);
         if (order is null)
             throw new NotFoundException("Order not found");
-        var user = await _userRepository.GetByIdAsync(request.CourierId);
+        var user = await _userRepository.GetByIdAsync(courierId);
         if (!order.OrderItems.Any())
             throw new InvalidOperationException("Order has no items");
         if (user is null)
@@ -121,7 +161,7 @@ public class OrderService : IOrderService
             throw new ArgumentException("All order items must be included in the request");
         if (order.Status != OrderStatus.Assigned)
             throw new OrderConflictException("Order is not assigned to pickup.");
-        if (order.CourierId != request.CourierId)
+        if (order.CourierId != courierId)
             throw new WrongCourierException("This is not your order");
         if (request.Items.Keys.Any(id => order.OrderItems.All(item => item.Id != id)))
             throw new ArgumentException("You cannot pick up order items");
