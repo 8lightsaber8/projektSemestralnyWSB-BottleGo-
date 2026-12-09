@@ -106,6 +106,14 @@
   color: var(--color-primary);
 }
 
+/* Link to the page the user is on (NavLink adds aria-current="page" to it) */
+.navLinkActive {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
 .navLink:focus-visible,
 .loginLink:focus-visible,
 .topBarLink:focus-visible {

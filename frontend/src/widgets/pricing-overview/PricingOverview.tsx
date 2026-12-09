@@ -41,7 +41,7 @@ export function PricingOverview() {
       <div className={styles.inner}>
         <SectionHeading
           title="Two plans. No surprises."
-          action={<ArrowLink href="/pricing">Compare plans and FAQ</ArrowLink>}
+          action={<ArrowLink to="/pricing">Compare plans and FAQ</ArrowLink>}
         />
 
         <div className={styles.tableWrapper} role="region" aria-label="Plans comparison" tabIndex={0}>
