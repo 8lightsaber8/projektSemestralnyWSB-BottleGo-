@@ -53,6 +53,18 @@
   border-color: var(--color-primary);
 }
 
+.outline {
+  background-color: transparent;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.outline:hover:not(:disabled) {
+  background-color: var(--color-primary-soft);
+  border-color: var(--color-primary-hover);
+  color: var(--color-primary-hover);
+}
+
 /* For dark backgrounds (e.g. --color-primary-dark) */
 .inverse {
   background-color: var(--color-text-inverse);

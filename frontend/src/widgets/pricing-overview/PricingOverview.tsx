@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { PLANS, type Plan } from '@/entities/plan';
+import { type Plan, PLANS } from '@/entities/plan';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/formatMoney';
 import { ArrowLink } from '@/shared/ui/arrow-link';
@@ -41,7 +41,7 @@ export function PricingOverview() {
       <div className={styles.inner}>
         <SectionHeading
           title="Two plans. No surprises."
-          action={<ArrowLink href="/pricing">Compare plans and FAQ</ArrowLink>}
+          action={<ArrowLink to="/pricing">Compare plans and FAQ</ArrowLink>}
         />
 
         <div className={styles.tableWrapper} role="region" aria-label="Plans comparison" tabIndex={0}>

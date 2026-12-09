@@ -1,12 +1,12 @@
-import { Eyebrow } from '@/shared/ui/eyebrow';
 import { ArrowLink } from '@/shared/ui/arrow-link';
+import { Eyebrow } from '@/shared/ui/eyebrow';
 import { Section } from '@/shared/ui/section';
 
 import styles from './Audiences.module.css';
 
 type AudienceLink = {
   label: string;
-  href: string;
+  to: string;
 };
 
 type Audience = {
@@ -27,7 +27,7 @@ const AUDIENCES: Audience[] = [
       'See the courier on the map while they drive to you',
       'Deposit credited after drop-off at a collection point',
     ],
-    link: { label: 'Order a pickup', href: '/order' },
+    link: { label: 'Order a pickup', to: '/order' },
   },
   {
     eyebrow: 'for couriers',
@@ -38,7 +38,7 @@ const AUDIENCES: Audience[] = [
       'On foot, by bike or by car',
       'Earnings and history in one place',
     ],
-    link: { label: 'Become a courier', href: '/couriers' },
+    link: { label: 'Become a courier', to: '/couriers' },
   },
 ];
 
@@ -59,7 +59,7 @@ export function Audiences() {
               ))}
             </ul>
 
-            <ArrowLink href={link.href}>{link.label}</ArrowLink>
+            <ArrowLink to={link.to}>{link.label}</ArrowLink>
           </article>
         ))}
       </div>

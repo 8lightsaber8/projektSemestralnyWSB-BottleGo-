@@ -1,6 +1,8 @@
-import { Logo } from '@/shared/ui/logo';
-import { Container } from '@/shared/ui/container';
+import { Link } from 'react-router';
+
 import { CONTACT_EMAIL } from '@/shared/config/contacts';
+import { Container } from '@/shared/ui/container';
+import { Logo } from '@/shared/ui/logo';
 
 import styles from './Footer.module.css';
 
@@ -8,27 +10,27 @@ const FOOTER_COLUMNS = [
   {
     title: 'Service',
     links: [
-      { label: 'How it works', href: '#how-it-works' },
-      { label: 'What we accept', href: '#what-we-accept' },
-      { label: 'Pricing', href: '#pricing' },
+      { label: 'How it works', to: '/#how-it-works' },
+      { label: 'What we accept', to: '/#what-we-accept' },
+      { label: 'Pricing', to: '/#pricing' },
     ],
   },
 
   {
     title: 'Couriers',
     links: [
-      { label: 'Become a courier', href: '/couriers' },
-      { label: 'Courier FAQ', href: '/couriers#faq' },
-      { label: 'Courier login', href: '/login' },
+      { label: 'Become a courier', to: '/couriers' },
+      { label: 'Courier FAQ', to: '/couriers#faq' },
+      { label: 'Courier login', to: '/login' },
     ],
   },
 
   {
     title: 'Company',
     links: [
-      { label: 'Help & FAQ', href: '/help' },
-      { label: 'Terms of service', href: '/terms' },
-      { label: 'Privacy policy', href: '/privacy' },
+      { label: 'Help & FAQ', to: '/help' },
+      { label: 'Terms of service', to: '/terms' },
+      { label: 'Privacy policy', to: '/privacy' },
     ],
   },
 ];
@@ -52,11 +54,11 @@ export function Footer() {
                   <div key={title}>
                     <h2 className={styles.columnTitle}>{title}</h2>
                     <ul className={styles.linkList}>
-                      {links.map(({ label, href }) => (
+                      {links.map(({ label, to }) => (
                         <li key={label}>
-                          <a href={href} className={styles.link}>
+                          <Link to={to} className={styles.link}>
                             {label}
-                          </a>
+                          </Link>
                         </li>
                       ))}
                     </ul>

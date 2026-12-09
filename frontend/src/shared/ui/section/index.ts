@@ -1,2 +1,2 @@
+export type { SectionProps, SectionTone } from './Section';
 export { Section } from './Section';
-export type { SectionTone, SectionProps } from './Section';

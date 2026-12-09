@@ -1,9 +1,10 @@
 import { useId, useState } from 'react';
+import { Link, NavLink } from 'react-router';
 
+import { cn } from '@/shared/lib/cn';
+import { buttonClassName } from '@/shared/ui/button';
 import { Container } from '@/shared/ui/container';
 import { Logo } from '@/shared/ui/logo';
-import { buttonClassName } from '@/shared/ui/button';
-import { cn } from '@/shared/lib/cn';
 
 import styles from './Header.module.css';
 
@@ -29,10 +30,10 @@ function MenuIcon({ isOpen }: MenuIconProps) {
 }
 
 const NAV_LINKS = [
-  { label: 'How it works', href: '#how-it-works' },
-  { label: 'What we accept', href: '#what-we-accept' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'For couriers', href: '#for-couriers' },
+  { label: 'How it works', href: '/#how-it-works', isAnchor: true },
+  { label: 'What we accept', href: '/#what-we-accept', isAnchor: true },
+  { label: 'Pricing', href: '/#pricing', isAnchor: true },
+  { label: 'For couriers', href: '/couriers', isAnchor: false },
 ];
 
 export function Header() {
@@ -55,9 +56,9 @@ export function Header() {
         <Container className={styles.topBarInner}>
           <p className={styles.topBarText}>Pickups in Warsaw • Mon-Sat, 8:00-20:00</p>
           <div className={styles.topBarLinks}>
-            <a href="/" className={styles.topBarLink}>
+            <Link to="/help" className={styles.topBarLink}>
               Help
-            </a>
+            </Link>
             <span>PL / EN</span>
           </div>
         </Container>
@@ -80,23 +81,33 @@ export function Header() {
           <div className={menuClassName} id={menuId}>
             <nav aria-label="Main">
               <ul className={styles.navList}>
-                {NAV_LINKS.map(({ label, href }) => (
+                {NAV_LINKS.map(({ label, href, isAnchor }) => (
                   <li key={label}>
-                    <a href={href} className={styles.navLink} onClick={handleMenuLinkClick}>
-                      {label}
-                    </a>
+                    {isAnchor ? (
+                      <Link to={href} className={styles.navLink} onClick={handleMenuLinkClick}>
+                        {label}
+                      </Link>
+                    ) : (
+                      <NavLink
+                        to={href}
+                        className={({ isActive }) => cn(styles.navLink, isActive && styles.navLinkActive)}
+                        onClick={handleMenuLinkClick}
+                      >
+                        {label}
+                      </NavLink>
+                    )}
                   </li>
                 ))}
               </ul>
             </nav>
 
             <div className={styles.actions}>
-              <a href="/login" className={styles.loginLink} onClick={handleMenuLinkClick}>
+              <Link to="/login" className={styles.loginLink} onClick={handleMenuLinkClick}>
                 Log in
-              </a>
-              <a href="/order" className={buttonClassName({ size: 'sm' })} onClick={handleMenuLinkClick}>
+              </Link>
+              <Link to="/order" className={buttonClassName({ size: 'sm' })} onClick={handleMenuLinkClick}>
                 Order a pickup
-              </a>
+              </Link>
             </div>
           </div>
         </Container>

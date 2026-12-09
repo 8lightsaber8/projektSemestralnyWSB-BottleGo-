@@ -1,12 +1,13 @@
 import type { ComponentProps, ReactNode } from 'react';
+import { Link } from 'react-router';
 
 import { cn } from '@/shared/lib/cn';
 
 import styles from './ArrowLink.module.css';
 
-export type ArrowLinkProps = ComponentProps<'a'> & {
+export type ArrowLinkProps = ComponentProps<typeof Link> & {
   children: ReactNode;
-  href: string;
+  to: string;
 };
 
 function ArrowIcon() {
@@ -29,14 +30,14 @@ function ArrowIcon() {
 }
 
 export function ArrowLink(props: ArrowLinkProps) {
-  const { children, href, className, ...rest } = props;
+  const { children, to, className, ...rest } = props;
 
   const arrowLinkClassName = cn(styles.link, className);
 
   return (
-    <a href={href} className={arrowLinkClassName} {...rest}>
+    <Link to={to} className={arrowLinkClassName} {...rest}>
       {children}
       <ArrowIcon />
-    </a>
+    </Link>
   );
 }

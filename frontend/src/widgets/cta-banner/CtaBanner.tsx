@@ -1,5 +1,7 @@
-import { Section } from '@/shared/ui/section';
+import { Link } from 'react-router';
+
 import { buttonClassName } from '@/shared/ui/button';
+import { Section } from '@/shared/ui/section';
 
 import styles from './CtaBanner.module.css';
 
@@ -13,12 +15,12 @@ export function CtaBanner() {
         <h2 className={styles.title}>Ready to clear the balcony?</h2>
 
         <div className={styles.actions}>
-          <a href="/order" className={orderLinkClassName}>
+          <Link to="/order" className={orderLinkClassName}>
             Order a pickup
-          </a>
-          <a href="/couriers" className={courierLinkClassName}>
+          </Link>
+          <Link to="/couriers" className={courierLinkClassName}>
             Become a courier
-          </a>
+          </Link>
         </div>
       </div>
     </Section>
