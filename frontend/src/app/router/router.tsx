@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 
+import { AuthLayout } from '@/app/layouts/AuthLayout';
 import { RootLayout } from '@/app/layouts/RootLayout';
 import { CouriersPage } from '@/pages/couriers';
 import { HomePage } from '@/pages/home';
@@ -15,8 +16,14 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: '/pricing', element: <PricingPage /> },
       { path: '/couriers', element: <CouriersPage /> },
-      { path: '/login', element: <LoginPage /> },
-      { path: '/signup', element: <SignupPage /> },
+      {
+        // Pathless layout route: wraps /login and /signup without adding to the URL
+        element: <AuthLayout />,
+        children: [
+          { path: '/login', element: <LoginPage /> },
+          { path: '/signup', element: <SignupPage /> },
+        ],
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
