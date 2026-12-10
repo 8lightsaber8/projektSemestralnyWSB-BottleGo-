@@ -10,6 +10,18 @@
   color: var(--color-text);
 }
 
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.labelAction {
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+}
+
 .hint,
 .error {
   font-size: var(--font-size-sm);

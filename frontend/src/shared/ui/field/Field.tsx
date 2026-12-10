@@ -13,20 +13,32 @@ export type FieldProps = {
   hint?: string;
   error?: string;
   hideLabel?: boolean;
+  labelAction?: ReactNode;
 };
 
 export function Field(props: FieldProps) {
-  const { children, id, label, hint, error, hideLabel } = props;
+  const { children, id, label, hint, error, hideLabel, labelAction } = props;
 
   const { hintId, errorId } = getFieldIds(id);
 
   const labelClassName = cn(styles.label, hideLabel && 'visually-hidden');
 
+  const labelElement = (
+    <label htmlFor={id} className={labelClassName}>
+      {label}
+    </label>
+  );
+
   return (
     <div className={styles.field}>
-      <label htmlFor={id} className={labelClassName}>
-        {label}
-      </label>
+      {labelAction ? (
+        <div className={styles.labelRow}>
+          {labelElement}
+          <div className={styles.labelAction}>{labelAction}</div>
+        </div>
+      ) : (
+        labelElement
+      )}
 
       {children}
 
