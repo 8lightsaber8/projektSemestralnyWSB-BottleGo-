@@ -19,6 +19,7 @@ export const router = createBrowserRouter([
       {
         // Pathless layout route: wraps /login and /signup without adding to the URL
         element: <AuthLayout />,
+        handle: { hideFooter: true },
         children: [
           { path: '/login', element: <LoginPage /> },
           { path: '/signup', element: <SignupPage /> },
