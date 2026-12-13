@@ -8,7 +8,7 @@ import { PricingOverview } from '@/widgets/pricing-overview';
 export function HomePage() {
   return (
     <>
-      <title>BottleGo — bottle pickup service</title>
+      <title>BottleGo - bottle pickup service</title>
       <Hero />
       <Audiences />
       <HowItWorks />
