@@ -5,7 +5,7 @@ import { Container } from '@/shared/ui/container';
 
 import styles from './Section.module.css';
 
-export type SectionTone = 'default' | 'soft' | 'brand' | 'dark';
+export type SectionTone = 'default' | 'subtle' | 'soft' | 'brand' | 'dark';
 
 export type SectionProps = ComponentProps<'section'> & {
   tone?: SectionTone;

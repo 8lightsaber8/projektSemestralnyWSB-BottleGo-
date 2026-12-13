@@ -30,15 +30,15 @@ npm install
 npm run dev
 ```
 
-| Command                | Description                             |
-| ---------------------- | --------------------------------------- |
-| `npm run dev`          | Start the dev server with hot reload    |
-| `npm run build`        | Type-check and build for production     |
-| `npm run lint`         | Run ESLint                              |
-| `npm run lint:fix`     | Run ESLint and auto-fix issues          |
-| `npm run format`       | Format code with Prettier               |
-| `npm run format:check` | Check formatting                        |
-| `npm run typecheck`    | Run the TypeScript type check only      |
+| Command                | Description                          |
+| ---------------------- | ------------------------------------ |
+| `npm run dev`          | Start the dev server with hot reload |
+| `npm run build`        | Type-check and build for production  |
+| `npm run lint`         | Run ESLint                           |
+| `npm run lint:fix`     | Run ESLint and auto-fix issues       |
+| `npm run format`       | Format code with Prettier            |
+| `npm run format:check` | Check formatting                     |
+| `npm run typecheck`    | Run the TypeScript type check only   |
 
 ## Frontend architecture
 
@@ -75,11 +75,11 @@ Imports from `src` use the `@/` alias, e.g. `import { HomePage } from '@/pages/h
 
 Format: `<area>/<type>-<short-description>`
 
-| Area       | Used for                                 |
-| ---------- | ---------------------------------------- |
-| `frontend` | Changes in `frontend/`                   |
-| `backend`  | Changes in `backend/`                    |
-| `infra`    | Repository-wide config, CI, root docs    |
+| Area       | Used for                              |
+| ---------- | ------------------------------------- |
+| `frontend` | Changes in `frontend/`                |
+| `backend`  | Changes in `backend/`                 |
+| `infra`    | Repository-wide config, CI, root docs |
 
 Types: `feat`, `fix`, `refactor`, `chore`, `docs`, `test`.
 
@@ -97,5 +97,5 @@ chore(infra): update CI node version
 
 ## Team
 
-- Danylo Nykytenko — frontend
-- <!-- name --> — backend
+- Danylo Nykytenko - frontend
+- <!-- name --> - backend

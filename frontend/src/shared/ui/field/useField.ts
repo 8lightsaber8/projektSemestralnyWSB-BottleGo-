@@ -4,14 +4,16 @@ import { getFieldIds } from './getFieldIds';
 
 type UseFieldResult = {
   elementId: string;
+  hintId: string;
+  errorId: string;
   describedBy: string | undefined;
   isInvalid: boolean;
 };
 
 type UseFieldParams = {
-  id?: string | undefined;
-  hint: string | undefined;
-  error: string | undefined;
+  id?: string;
+  hint?: string;
+  error?: string;
 };
 
 export function useField({ id, hint, error }: UseFieldParams): UseFieldResult {
@@ -30,5 +32,5 @@ export function useField({ id, hint, error }: UseFieldParams): UseFieldResult {
 
   const isInvalid = Boolean(error);
 
-  return { elementId, describedBy, isInvalid };
+  return { elementId, hintId, errorId, describedBy, isInvalid };
 }

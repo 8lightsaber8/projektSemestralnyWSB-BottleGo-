@@ -1,9 +1,15 @@
-import { Outlet, ScrollRestoration } from 'react-router';
+import { Outlet, ScrollRestoration, useMatches } from 'react-router';
 
 import { Footer } from '@/widgets/footer';
 import { Header } from '@/widgets/header';
 
+function hasHideFooter(handle: unknown): boolean {
+  return typeof handle === 'object' && handle !== null && 'hideFooter' in handle && handle.hideFooter === true;
+}
+
 export function RootLayout() {
+  const matches = useMatches();
+  const hideFooter = matches.some(match => hasHideFooter(match.handle));
   return (
     <>
       <ScrollRestoration />
@@ -11,7 +17,7 @@ export function RootLayout() {
       <main>
         <Outlet />
       </main>
-      <Footer />
+      {!hideFooter && <Footer />}
     </>
   );
 }

@@ -35,7 +35,7 @@ function ArrowIcon() {
 export function NotFoundPage() {
   return (
     <Section className={styles.section}>
-      <title>Page not found — BottleGo</title>
+      <title>Page not found - BottleGo</title>
 
       <div className={styles.grid}>
         <div className={styles.content}>

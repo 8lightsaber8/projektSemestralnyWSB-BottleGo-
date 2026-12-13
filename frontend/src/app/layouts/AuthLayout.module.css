@@ -1,0 +1,135 @@
+.grid {
+  display: grid;
+  gap: var(--space-12);
+  max-width: 1500px; /* narrower than the page container, per the auth mockups */
+  margin-inline: auto;
+}
+
+.card {
+  overflow: hidden;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tab {
+  position: relative;
+  flex: 1;
+  margin-bottom: -1px;
+  padding: var(--space-6) var(--space-4);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  text-align: center;
+  color: var(--color-text);
+  transition: color 0.15s ease;
+}
+
+.tab:hover {
+  color: var(--color-primary);
+}
+
+.tabActive::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background-color: var(--color-primary);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: clamp(var(--space-6), 3vw, var(--space-12));
+}
+
+/* Every auth page renders exactly one h1 as the card title */
+.cardBody h1 {
+  font-size: clamp(var(--font-size-xl), 2.4vw, 2.5rem);
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.asideHeading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.asideTitle {
+  font-size: clamp(var(--font-size-lg), 2vw, var(--font-size-xl));
+}
+
+.asideText {
+  font-size: var(--font-size-lg);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.roles {
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.role {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-6);
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.roleTitle {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.roleDescription {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-secondary);
+}
+
+.help {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-muted);
+}
+
+.helpLink {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.helpLink:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+    align-items: start;
+    gap: var(--space-16);
+  }
+
+  .aside {
+    padding-top: var(--space-2);
+  }
+}
