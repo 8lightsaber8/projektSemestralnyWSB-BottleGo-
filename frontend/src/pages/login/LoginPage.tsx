@@ -1,6 +1,8 @@
-import type { FormEvent } from 'react';
+import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
+import { zodResolver } from '@hookform/resolvers/zod';
 
+import { loginFormSchema, type LoginFormValues } from '@/features/auth';
 import { Button } from '@/shared/ui/button';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Form } from '@/shared/ui/form';
@@ -9,12 +11,16 @@ import { Input } from '@/shared/ui/input';
 import styles from './LoginPage.module.css';
 
 export function LoginPage() {
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginFormSchema),
+    defaultValues: { email: '', password: '', remember: false },
+  });
 
-    const formData = new FormData(event.currentTarget);
-    const data = Object.fromEntries(formData);
-
+  function onValid(data: LoginFormValues) {
     // TODO: connect to API
     console.log(data);
   }
@@ -23,8 +29,16 @@ export function LoginPage() {
     <>
       <title>Log in - BottleGo</title>
       <h1>Welcome back</h1>
-      <Form onSubmit={handleSubmit}>
-        <Input type="email" label="Email" placeholder="you@example.com" autoComplete="email" name="email" required />
+      <Form onSubmit={handleSubmit(onValid)} noValidate>
+        <Input
+          type="email"
+          label="Email"
+          placeholder="you@example.com"
+          autoComplete="email"
+          required
+          error={errors.email?.message}
+          {...register('email')}
+        />
         <Input
           type="password"
           label="Password"
@@ -34,11 +48,12 @@ export function LoginPage() {
             </Link>
           }
           autoComplete="current-password"
-          name="password"
           required
+          error={errors.password?.message}
+          {...register('password')}
         />
-        <Checkbox label="Keep me logged in" name="remember" />
-        <Button type="submit" fullWidth>
+        <Checkbox label="Keep me logged in" {...register('remember')} />
+        <Button type="submit" fullWidth disabled={isSubmitting}>
           Log in
         </Button>
       </Form>
