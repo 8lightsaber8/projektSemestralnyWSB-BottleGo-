@@ -1,11 +1,10 @@
-import { Section } from '@/shared/ui/section';
+import { CouriersHero } from './ui/CouriersHero';
 
 export function CouriersPage() {
   return (
-    <Section>
+    <>
       <title>For couriers - BottleGo</title>
-      <h1>For couriers</h1>
-      <p>Coming soon.</p>
-    </Section>
+      <CouriersHero />
+    </>
   );
 }
