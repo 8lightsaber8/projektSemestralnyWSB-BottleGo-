@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react';
 import { Link } from 'react-router';
 
+import { PASSWORD_MIN_LENGTH } from '@/features/auth';
 import { Button } from '@/shared/ui/button';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Form } from '@/shared/ui/form';
@@ -40,8 +41,8 @@ export function SignupPage() {
         <Input
           type="password"
           label="Password"
-          minLength={8}
-          hint="At least 8 characters"
+          minLength={PASSWORD_MIN_LENGTH}
+          hint={`At least ${PASSWORD_MIN_LENGTH} characters`}
           autoComplete="new-password"
           name="password"
           required
