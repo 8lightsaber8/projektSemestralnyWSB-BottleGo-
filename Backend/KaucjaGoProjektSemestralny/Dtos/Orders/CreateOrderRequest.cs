@@ -1,18 +1,20 @@
 using KaucjaGoProjektSemestralny.Enums;
 using System.ComponentModel.DataAnnotations;
+using KaucjaGoProjektSemestralny.Attributes;
 namespace KaucjaGoProjektSemestralny.Dtos.Orders;
 
 
 
 public record CreateOrderRequest(
+    [NotEmptyGuid]
     Guid TariffId,
-    [Required, StringLength(150, MinimumLength = 3)]
+    [Required, MaxLength(200)]
     string Street,
 
-    [Required, StringLength(100, MinimumLength = 2)]
+    [Required, MaxLength(100)]
     string City,
 
-    [Required, RegularExpression(@"^\d{2}-\d{3}$")]
+    [Required, RegularExpression(@"^\d{2}-\d{3}$"), MaxLength(20)]
     string PostalCode,
 
     [StringLength(500)]
@@ -23,6 +25,7 @@ public record CreateOrderRequest(
 );
 
 public record CreateOrderItemRequest(
+    [EnumDataType(typeof(PackagingType)), Required]
     PackagingType PackagingType,
 
     [Range(1, int.MaxValue)]

@@ -1,5 +1,7 @@
+using System.ComponentModel.DataAnnotations;
 using KaucjaGoProjektSemestralny.Interfaces;
 using KaucjaGoProjektSemestralny.Entities;
+using KaucjaGoProjektSemestralny.Common.Results;
 using KaucjaGoProjektSemestralny.Dtos.Pickup;
 using KaucjaGoProjektSemestralny.Enums;
 using KaucjaGoProjektSemestralny.Exceptions;
@@ -22,19 +24,21 @@ public class OrderService : IOrderService
         _tariffRepository = tariffRepository;
     }
 
-    public async Task<OrderResponse> CreateAsync(CreateOrderRequest request, Guid clientId)
+    public async Task<Result<OrderResponse>> CreateAsync(CreateOrderRequest request, Guid clientId)
     {
+        if (clientId == Guid.Empty)
+            return Result<OrderResponse>.Failure(ResultStatus.InvalidRequest, "ClientId is empty");
         if (request.Items is null || request.Items.Count == 0)
-            throw new ArgumentException("Order must contain at least one item");
+            return Result<OrderResponse>.Failure(ResultStatus.InvalidRequest, "Items cannot be empty.");
         var tariff = await _tariffRepository.GetByIdAsync(request.TariffId);
 
         if (tariff is null)
-            throw new NotFoundException("Tariff not found");
+            return Result<OrderResponse>.Failure(ResultStatus.NotFound, "Tariff not found");
         if (request.Items.Any(item => item.Quantity <= 0))
             throw new ArgumentOutOfRangeException(nameof(request.Items));
         var totalItems = request.Items.Sum(item => item.Quantity);
         if (totalItems < tariff.MinimumItems)
-            throw new OrderConflictException(
+            return Result<OrderResponse>.Failure(ResultStatus.InvalidRequest,
                 $"Order does not meet the minimum item requirement of {tariff.MinimumItems}.");
         var order = new Order
         {
@@ -67,35 +71,38 @@ public class OrderService : IOrderService
 
         await _orderRepository.AddAsync(order);
         await _orderRepository.SaveChangesAsync();
-        return MapToDto(order);
+        return Result<OrderResponse>.Success(MapToDto(order));
     }
 
-    public async Task<OrderResponse> GetByIdAsync(Guid id, Guid userId, UserRole userRole)
+    public async Task<Result<OrderResponse>> GetByIdAsync(Guid id, Guid userId, UserRole userRole)
     {
+        if (id == Guid.Empty)
+            return Result<OrderResponse>.Failure(ResultStatus.InvalidRequest, "Id is empty");
         var order = await _orderRepository.GetByIdAsync(id);
         if (order is null)
-        {
-            throw new NotFoundException("Order not found");
-        }
+            return Result<OrderResponse>.Failure(ResultStatus.NotFound, "Order not found");
+
         if (userRole == UserRole.Admin)
         {
         }
         else if (userRole == UserRole.Client &&
                  order.ClientId != userId)
         {
-            throw new ForbiddenException("You cannot access this order");
+          return Result<OrderResponse>.Failure(ResultStatus.InvalidRequest,
+            "User is not a client.");
         }
         else if (userRole == UserRole.Courier &&
                  order.CourierId != userId)
         {
-            throw new ForbiddenException("You cannot access this order");
+            return Result<OrderResponse>.Failure(ResultStatus.InvalidRequest, "You cannot access this order");
         }
         else if (userRole != UserRole.Client &&
                  userRole != UserRole.Courier)
         {
-            throw new ForbiddenException("Invalid user role");
+           return Result<OrderResponse>.Failure(ResultStatus.Forbidden, "Invalid user role.");
         }
-        return MapToDto(order);
+
+        return Result<OrderResponse>.Success(MapToDto(order));
     }
 
     public async Task<List<OrderResponse>> GetAllOrdersAsync(Guid userId, UserRole userRole)
@@ -124,55 +131,145 @@ public class OrderService : IOrderService
         return orders.Select(MapToDto).ToList();
     }
 
-    public async Task<OrderResponse> TakeOrderAsync(Guid orderId, Guid courierId)
+    public async Task<Result<OrderResponse>> TakeOrderAsync(
+        Guid orderId,
+        Guid courierId)
     {
+        if (orderId == Guid.Empty)
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "OrderId is empty.");
+
+        if (courierId == Guid.Empty)
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "CourierId is empty.");
+
         var order = await _orderRepository.GetByIdAsync(orderId);
+
         if (order is null)
-            throw new NotFoundException("Order not found");
+            return Result<OrderResponse>.Failure(
+                ResultStatus.NotFound,
+                "Order not found.");
+
         var courier = await _userRepository.GetByIdAsync(courierId);
         if (courier is null)
-            throw new NotFoundException("Courier not found");
+            return Result<OrderResponse>.Failure(
+                ResultStatus.NotFound,
+                "Courier not found."
+            );
+
         if (courier.Role != UserRole.Courier)
-            throw new CourierRoleException("Your role is not a courier");
+            return Result<OrderResponse>.Failure(
+                ResultStatus.Forbidden,
+                "Your role is not a courier."
+            );
+
         if (order.Status != OrderStatus.Created)
-            throw new OrderConflictException("Only created orders can be assigned.");
+            return Result<OrderResponse>.Failure(
+                ResultStatus.Conflict,
+                "Only created orders can be assigned."
+            );
         order.CourierId = courier.Id;
         order.Status = OrderStatus.Assigned;
         order.AssignedAt = DateTime.UtcNow;
         await _orderRepository.SaveChangesAsync();
-        return MapToDto(order);
+        return Result<OrderResponse>.Success(MapToDto(order));
     }
 
-    public async Task<OrderResponse> PickupOrderAsync(Guid orderId, Guid courierId, PickupOrderRequest request)
+
+    public async Task<Result<OrderResponse>> PickupOrderAsync(Guid orderId, Guid courierId, PickupOrderRequest request)
     {
+        if (orderId == Guid.Empty)
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "OrderId is empty.");
+
+        if (courierId == Guid.Empty)
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "CourierId is empty.");
         var order = await _orderRepository.GetByIdAsync(orderId);
         if (order is null)
-            throw new NotFoundException("Order not found");
-        var user = await _userRepository.GetByIdAsync(courierId);
-        if (!order.OrderItems.Any())
-            throw new InvalidOperationException("Order has no items");
-        if (user is null)
-            throw new NotFoundException("Courier not found");
-        if (request.Items is null)
-            throw new ArgumentNullException(nameof(request.Items));
-        if (user.Role != UserRole.Courier)
-            throw new CourierRoleException("Your role is not a courier");
-        if (!order.OrderItems.All(item => request.Items.ContainsKey(item.Id)))
-            throw new ArgumentException("All order items must be included in the request");
+            return Result<OrderResponse>.Failure(
+                ResultStatus.NotFound,
+                "Order not found.");
+        var courier = await _userRepository.GetByIdAsync(courierId);
+        if (courier is null)
+            return Result<OrderResponse>.Failure(
+                ResultStatus.NotFound,
+                "Courier not found.");
+        if (courier.Role != UserRole.Courier)
+            return Result<OrderResponse>.Failure(
+                ResultStatus.Forbidden,
+                "Your role is not a courier."
+            );
         if (order.Status != OrderStatus.Assigned)
-            throw new OrderConflictException("Order is not assigned to pickup.");
+            return Result<OrderResponse>.Failure(
+                ResultStatus.Conflict,
+                "Only assigned orders can be picked up."
+            );
         if (order.CourierId != courierId)
-            throw new WrongCourierException("This is not your order");
+            return Result<OrderResponse>.Failure(
+                ResultStatus.Forbidden,
+                "This order is assigned to another courier."
+            );
+
+        if (request is null)
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Invalid request.");
+        if (request.Items is null || request.Items.Count == 0)
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Request must contain items.");
+
+        if (request.Items.Keys.Any(id => id == Guid.Empty))
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Order item ID cannot be empty.");
+        if (!order.OrderItems.Any())
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Order has no items");
         if (request.Items.Keys.Any(id => order.OrderItems.All(item => item.Id != id)))
-            throw new ArgumentException("You cannot pick up order items");
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "You cannot pick up order items");
         if (request.Items.Values.Any(x => x.RejectedQuantity < 0))
-            throw new ArgumentException("Rejected quantity cannot be negative.");
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Rejected quantity cannot be negative.");
+        if (order.OrderItems.Any(item => !request.Items.ContainsKey(item.Id)))
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "All order items must be included."
+            );
         if (request.Items.Values.Any(x => x.AcceptedQuantity < 0))
-            throw new ArgumentException("Accepted quantity cannot be negative.");
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Accepted quantity cannot be negative.");
+        if (request.Items.Values.Any(value => value is null))
+        {
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Order item data cannot be null."
+            );
+        }
         foreach (var item in order.OrderItems)
         {
-            if (!request.Items.TryGetValue(item.Id, out var value))
-                throw new ArgumentException("Missing order item");
+            var value = request.Items[item.Id];
+            if ((long)value.AcceptedQuantity + value.RejectedQuantity > item.Quantity)
+                return Result<OrderResponse>.Failure(
+                    ResultStatus.InvalidRequest,
+                    $"Accepted and rejected quantities cannot exceed the ordered quantity for item {item.Id}.");
+
+
+        }
+
+        foreach (var item in order.OrderItems)
+        {
+            var value = request.Items[item.Id];
 
             item.AcceptedQuantity = value.AcceptedQuantity;
             item.RejectedQuantity = value.RejectedQuantity;
@@ -181,41 +278,74 @@ public class OrderService : IOrderService
         order.Status = OrderStatus.PickedUp;
         order.PickedUpAt = DateTime.UtcNow;
         await _orderRepository.SaveChangesAsync();
-        return MapToDto(order);
+        return Result<OrderResponse>.Success(MapToDto(order));
     }
 
-    public async Task<OrderResponse> CompleteOrderAsync(Guid orderId, Guid courierId)
+    public async Task<Result<OrderResponse>> CompleteOrderAsync(Guid orderId, Guid courierId)
     {
+        if (orderId == Guid.Empty)
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "OrderId is empty.");
+
+        if (courierId == Guid.Empty)
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "CourierId is empty.");
         var order = await _orderRepository.GetByIdAsync(orderId);
         if (order is null)
-            throw new NotFoundException("Order not found");
+            return Result<OrderResponse>.Failure(
+                ResultStatus.NotFound,
+                "Order not found.");
         var courier = await _userRepository.GetByIdAsync(courierId);
         if (courier is null)
-            throw new NotFoundException("Courier not found");
+            return Result<OrderResponse>.Failure(
+                ResultStatus.NotFound,
+                "Courier not found.");
         if (courier.Role != UserRole.Courier)
-            throw new CourierRoleException("Your role is not a courier");
-        if (order.CourierId != courierId)
-            throw new WrongCourierException("This is not your order");
+            return Result<OrderResponse>.Failure(
+                ResultStatus.Forbidden,
+                "Your role is not a courier."
+            );
         if (order.Status != OrderStatus.PickedUp)
-            throw new OrderConflictException("Order is not picked up");
+            return Result<OrderResponse>.Failure(
+                ResultStatus.Conflict,
+                "Only picked up  orders can be completed"
+            );
+        if (order.CourierId != courierId)
+            return Result<OrderResponse>.Failure(
+                ResultStatus.Forbidden,
+                "This is not your order");
         if (order.OrderItems.Any(item =>
                 item.AcceptedQuantity == null || item.RejectedQuantity == null))
-        {
-            throw new InvalidOperationException("All order items must have accepted and rejected quantities");
-        }
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "All order items must have accepted and rejected quantities");
 
         if (!order.OrderItems.Any())
-            throw new InvalidOperationException("Order has no items");
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Order has no items");
         if (order.TariffFee is null)
-            throw new InvalidOperationException("Order tariff fee is missing");
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Order tariff fee is missing");
         var total = order.OrderItems.Sum(item => item.AcceptedQuantity!.Value * item.DepositPerUnit);
         order.DepositAmount = total;
         var totalAcceptedQuantity = order.OrderItems.Sum(item =>
             item.AcceptedQuantity!.Value);
         var pickupFee = Math.Min(order.TariffFee.Value, order.DepositAmount.Value);
         order.PickupFee = pickupFee;
+
         var courierEarnings = 7.00m + 0.04m * totalAcceptedQuantity;
         order.CourierEarnings = courierEarnings;
+        if (courierEarnings > pickupFee)
+        {
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Courier earnings cannot exceed the pickup fee."
+            );
+        }
         var platformFee = pickupFee - courierEarnings;
         order.PlatformFee = platformFee;
         var completedAt = DateTime.UtcNow;
@@ -272,7 +402,7 @@ public class OrderService : IOrderService
         order.Status = OrderStatus.Completed;
         order.CompletedAt = completedAt;
         await _orderRepository.SaveChangesAsync();
-        return MapToDto(order);
+        return Result<OrderResponse>.Success(MapToDto(order));
     }
 
     public async Task<List<OrderResponse>> GetAvailableOrdersAsync()

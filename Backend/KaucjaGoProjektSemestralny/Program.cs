@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using KaucjaGoProjektSemestralny.Configuration;
 using KaucjaGoProjektSemestralny.Entities;
+using KaucjaGoProjektSemestralny.Middlewares;
 using Microsoft.AspNetCore.Identity;
 
 const string FrontendCorsPolicy = "Frontend";
@@ -63,6 +64,7 @@ builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.Configure<JwtOptions>(
     builder.Configuration.GetSection("Jwt"));
 var app = builder.Build();
+app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors(FrontendCorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();

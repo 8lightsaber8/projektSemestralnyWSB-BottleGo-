@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using KaucjaGoProjektSemestralny.Common.Results;
 
 namespace KaucjaGoProjektSemestralny.Controllers;
 
@@ -19,7 +20,7 @@ public abstract class ApiControllerBase : ControllerBase
     {
         return Conflict(new ProblemDetails
         {
-            Title = "Conflict Problem",
+            Title = "Conflict",
             Detail = detail,
             Status = StatusCodes.Status409Conflict
         });
@@ -33,6 +34,43 @@ public abstract class ApiControllerBase : ControllerBase
             Detail = detail,
             Status = StatusCodes.Status400BadRequest
         });
+    }
+
+    protected ObjectResult ForbiddenProblem(string detail)
+    {
+        return StatusCode(
+            StatusCodes.Status403Forbidden,
+            new ProblemDetails
+            {
+                Title = "Forbidden",
+                Detail = detail,
+                Status = StatusCodes.Status403Forbidden
+            });
+    }
+
+    protected ActionResult<T> HandleResult<T>(Result<T> result)
+    {
+        if (result.IsSuccess)
+            return Ok(result.Value);
+
+        return result.Status switch
+        {
+            ResultStatus.NotFound =>
+                NotFoundProblem(result.Error!),
+
+            ResultStatus.Forbidden =>
+                ForbiddenProblem(result.Error!),
+
+            ResultStatus.Conflict =>
+                ConflictProblem(result.Error!),
+
+            ResultStatus.InvalidRequest =>
+                BadRequestProblem(result.Error!),
+
+            _ => Problem(
+                statusCode: StatusCodes.Status500InternalServerError,
+                title: "Internal Server Error")
+        };
     }
 
 }

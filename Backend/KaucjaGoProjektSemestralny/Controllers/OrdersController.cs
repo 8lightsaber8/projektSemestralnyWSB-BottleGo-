@@ -3,6 +3,7 @@ using KaucjaGoProjektSemestralny.Dtos.OrderItems;
 using KaucjaGoProjektSemestralny.Dtos;
 using KaucjaGoProjektSemestralny.Exceptions;
 using KaucjaGoProjektSemestralny.Interfaces;
+using KaucjaGoProjektSemestralny.Common.Results;
 using KaucjaGoProjektSemestralny.Dtos.Pickup;
 using KaucjaGoProjektSemestralny.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -28,12 +29,15 @@ public class OrdersController : ApiControllerBase
         var clientId = Guid.Parse(
             User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        var dto = await _orderService.CreateAsync(request, clientId);
+        var result = await _orderService.CreateAsync(request, clientId);
+
+        if (!result.IsSuccess)
+            return HandleResult(result);
 
         return CreatedAtRoute(
             "GetOrderById",
-            new { id = dto.Id },
-            dto);
+            new { id = result.Value!.Id },
+            result.Value);
     }
 
     [Authorize]
@@ -45,7 +49,7 @@ public class OrdersController : ApiControllerBase
                 User.FindFirstValue(ClaimTypes.Role),
                 out var userRole))
         {
-            return Forbid();
+            return ForbiddenProblem("Invalid user role");
         }
 
         var result = await _orderService.GetAllOrdersAsync(userId, userRole);
@@ -61,42 +65,20 @@ public class OrdersController : ApiControllerBase
                 User.FindFirstValue(ClaimTypes.Role),
                 out var userRole))
         {
-            return Forbid();
+            return ForbiddenProblem("Invalid user role");
         }
         var result = await _orderService.GetByIdAsync(id, userId, userRole);
-        return Ok(result);
+        return HandleResult(result);
     }
 
     [Authorize(Roles = nameof(UserRole.Courier))]
     [HttpPost("{orderId:guid}/assign")]
     public async Task<ActionResult<OrderResponse>> TakeOrderAsync(Guid orderId)
     {
-        try
-        {
-            var courierId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var dto = await _orderService.TakeOrderAsync(orderId, courierId);
-            return Ok(dto);
-        }
-        catch (OrderConflictException ex)
-        {
-            return ConflictProblem(ex.Message);
-        }
-        catch (CourierRoleException ex)
-        {
-            return Problem(statusCode: 403, title: "You do not have permission", detail: ex.Message);
-        }
-        catch (WrongCourierException ex)
-        {
-            return Problem(statusCode: 403, title: "This is not your order", detail: ex.Message);
-        }
-        catch (NotFoundException ex)
-        {
-            return NotFoundProblem(ex.Message);
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequestProblem(ex.Message);
-        }
+        var courierId = Guid.Parse(
+            User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var result = await _orderService.TakeOrderAsync(orderId, courierId);
+        return HandleResult(result);
     }
 
     [Authorize(Roles = nameof(UserRole.Courier))]
@@ -105,32 +87,13 @@ public class OrdersController : ApiControllerBase
         Guid orderId,
         [FromBody] PickupOrderRequest request)
     {
-        try
-        {
             var courierId = Guid.Parse(
                 User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-            var dto = await _orderService.PickupOrderAsync(
+            var result = await _orderService.PickupOrderAsync(
                 orderId, courierId, request);
+            return HandleResult(result);
 
-            return Ok(dto);
-        }
-        catch (OrderConflictException ex)
-        {
-            return ConflictProblem(ex.Message);
-        }
-        catch (CourierRoleException ex)
-        {
-            return Problem(statusCode: 403, title: "You do not have permission", detail: ex.Message);
-        }
-        catch (WrongCourierException ex)
-        {
-            return Problem(statusCode: 403, title: "This is not your order", detail: ex.Message);
-        }
-        catch (NotFoundException ex)
-        {
-            return NotFoundProblem(ex.Message);
-        }
     }
 
     [Authorize(Roles = nameof(UserRole.Courier))]
@@ -139,29 +102,10 @@ public class OrdersController : ApiControllerBase
         Guid orderId
     )
     {
-        try
-        {
             var courierId = Guid.Parse(
                 User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var dto = await _orderService.CompleteOrderAsync(orderId, courierId);
-            return Ok(dto);
-        }
-        catch (OrderConflictException ex)
-        {
-            return ConflictProblem(ex.Message);
-        }
-        catch (CourierRoleException ex)
-        {
-            return Problem(statusCode: 403, title: "You do not have permission", detail: ex.Message);
-        }
-        catch (WrongCourierException ex)
-        {
-            return Problem(statusCode: 403, title: "This is not your order", detail: ex.Message);
-        }
-        catch (NotFoundException ex)
-        {
-            return NotFoundProblem(ex.Message);
-        }
+            var result = await _orderService.CompleteOrderAsync(orderId, courierId);
+            return HandleResult(result);
     }
 
     [Authorize(Roles = nameof(UserRole.Courier))]
