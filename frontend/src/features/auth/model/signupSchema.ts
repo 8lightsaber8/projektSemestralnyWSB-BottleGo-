@@ -15,7 +15,7 @@ export const signupFormSchema = z.object({
   password: z
     .string()
     .min(PASSWORD_MIN_LENGTH, { error: `Password must be at least ${PASSWORD_MIN_LENGTH} characters` }),
-  accepted: z.literal(true, { error: 'Accept the Terms of service and Privacy policy' }),
+  accepted: z.boolean().refine(value => value, { error: 'Accept the Terms of service and Privacy policy' }),
 });
 
 export type SignupFormValues = z.infer<typeof signupFormSchema>;
