@@ -1,5 +1,4 @@
 using KaucjaGoProjektSemestralny.Dtos.Auth;
-using KaucjaGoProjektSemestralny.Exceptions;
 using KaucjaGoProjektSemestralny.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 namespace KaucjaGoProjektSemestralny.Controllers;
@@ -18,27 +17,18 @@ public class AuthController : ApiControllerBase
     [HttpPost("login")]
     public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request)
     {
-        try
-        {
             var result = await _userService.LoginAsync(request);
             return Ok(result);
-        }
-        catch (InvalidCredentialsException ex)
-        {
-            return Unauthorized(ex.Message);
-        }
     }
 
     [HttpPost("register")]
     public async Task<ActionResult<RegisterResponse>> Register([FromBody] RegisterRequest request)
     {
-        try
-        {
-            var result = await _userService.RegisterAsync(request);
-            return StatusCode(StatusCodes.Status201Created, result);        }
-        catch (EmailAlreadyExistsException ex)
-        {
-            return Conflict(ex.Message);
-        }
+        var result = await _userService.RegisterAsync(request);
+
+        if (!result.IsSuccess)
+            return HandleResult(result);
+
+        return StatusCode(StatusCodes.Status201Created, result.Value);
     }
 }

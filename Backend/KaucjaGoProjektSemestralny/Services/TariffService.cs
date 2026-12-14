@@ -2,7 +2,7 @@ using KaucjaGoProjektSemestralny.Dtos.Orders;
 using KaucjaGoProjektSemestralny.Interfaces;
 using KaucjaGoProjektSemestralny.Entities;
 using KaucjaGoProjektSemestralny.Dtos.Tariffs;
-using KaucjaGoProjektSemestralny.Exceptions;
+using KaucjaGoProjektSemestralny.Common.Results;
 
 namespace KaucjaGoProjektSemestralny.Services;
 
@@ -13,7 +13,7 @@ public class TariffService : ITariffService
     public TariffService(ITariffRepository tariffRepository) =>
         _tariffRepository = tariffRepository;
 
-    public async Task<TariffResponse> CreateAsync(CreateTariffRequest request)
+    public async Task<Result<TariffResponse>> CreateAsync(CreateTariffRequest request)
     {
         var tariff = new Tariff
         {
@@ -25,13 +25,17 @@ public class TariffService : ITariffService
         };
         await _tariffRepository.AddAsync(tariff);
         await _tariffRepository.SaveChangesAsync();
-        return MapToDto(tariff);
+        return Result<TariffResponse>.Success(MapToDto(tariff));
     }
 
-    public async Task<TariffResponse?> GetByIdAsync(Guid id)
+    public async Task<Result<TariffResponse>> GetByIdAsync(Guid id)
     {
+        if (id == Guid.Empty)
+            return Result<TariffResponse>.Failure(ResultStatus.InvalidRequest, "Invalid id");
         var tariff = await _tariffRepository.GetByIdAsync(id);
-        return tariff is null ? null : MapToDto(tariff);
+        if (tariff == null)
+            return Result<TariffResponse>.Failure(ResultStatus.NotFound, "Tariff not found");
+        return Result<TariffResponse>.Success(MapToDto(tariff));
     }
 
     public async Task<List<TariffResponse>> GetAllTariffsAsync()

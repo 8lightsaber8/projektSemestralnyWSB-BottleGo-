@@ -4,6 +4,7 @@ using KaucjaGoProjektSemestralny.Dtos;
 using KaucjaGoProjektSemestralny.Dtos.Auth;
 using KaucjaGoProjektSemestralny.Enums;
 using KaucjaGoProjektSemestralny.Exceptions;
+using KaucjaGoProjektSemestralny.Common.Results;
 using Microsoft.AspNetCore.Identity;
 
 namespace KaucjaGoProjektSemestralny.Services;
@@ -21,10 +22,18 @@ public class UserService : IUserService
         _tokenService = tokenService;
     }
 
-    public async Task<UserResponse?> GetByIdAsync(Guid id)
+    public async Task<Result<UserResponse>> GetByIdAsync(Guid id,Guid requesterId, UserRole requesterRole)
     {
+        if (id == Guid.Empty)
+            return Result<UserResponse>.Failure(ResultStatus.InvalidRequest, "Invalid id");
+        if (requesterId == Guid.Empty)
+            return Result<UserResponse>.Failure(ResultStatus.InvalidRequest, "Invalid id from request");
         var user = await _userRepository.GetByIdAsync(id);
-        return user is null ? null : MapToDto(user);
+        if (user is null)
+            return Result<UserResponse>.Failure(ResultStatus.NotFound, "User not found");
+        if (requesterRole != UserRole.Admin && requesterId != id)
+            return Result<UserResponse>.Failure(ResultStatus.Forbidden, "Forbidden");
+        return Result<UserResponse>.Success(MapToDto(user));
     }
 
     public async Task<LoginResponse> LoginAsync(LoginRequest request)
@@ -40,11 +49,11 @@ public class UserService : IUserService
         return new LoginResponse(token, user.Id, user.Email, user.Role);
     }
 
-    public async Task<RegisterResponse> RegisterAsync(RegisterRequest request)
+    public async Task<Result<RegisterResponse>> RegisterAsync(RegisterRequest request)
     {
-        var exists = await _userRepository.GetByEmailAsync(request.Email.Trim().ToLower());
+        var exists = await _userRepository.GetByEmailAsync(request.Email.Trim().ToLowerInvariant());
         if (exists is not null)
-            throw new EmailAlreadyExistsException("Email already exists");
+            return Result<RegisterResponse>.Failure(ResultStatus.Conflict, "Email already exists");
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -59,7 +68,7 @@ public class UserService : IUserService
         user.PasswordHash = password;
         await _userRepository.AddAsync(user);
         await _userRepository.SaveChangesAsync();
-        return MapToDtoRegisterResponse(user);
+        return Result<RegisterResponse>.Success(MapToDtoRegisterResponse(user));
     }
 
     private static UserResponse MapToDto(User user)

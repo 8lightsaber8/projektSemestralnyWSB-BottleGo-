@@ -1,9 +1,12 @@
 using KaucjaGoProjektSemestralny.Dtos.Tariffs;
+using KaucjaGoProjektSemestralny.Enums;
 using KaucjaGoProjektSemestralny.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KaucjaGoProjektSemestralny.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class TariffController : ApiControllerBase
@@ -13,18 +16,22 @@ public class TariffController : ApiControllerBase
     public TariffController(ITariffService tariffService) =>
         _tariffService = tariffService;
 
+    [Authorize(Roles = $"{nameof(UserRole.Admin)}")]
     [HttpPost]
     public async Task<ActionResult<TariffResponse>> CreateAsync([FromBody] CreateTariffRequest request)
     {
-        var dto = await _tariffService.CreateAsync(request);
-        return CreatedAtAction(nameof(GetAsync), new { id = dto.Id }, dto);
+        var result = await _tariffService.CreateAsync(request);
+        if(!result.IsSuccess)
+            return HandleResult(result);
+
+        return CreatedAtRoute("GetTariffById", new { id = result.Value!.Id }, result.Value);
     }
 
-    [HttpGet("{id:guid}"), ActionName("GetAsync")]
+    [HttpGet("{id:guid}"), ActionName("GetTariffById")]
     public async Task<ActionResult<TariffResponse>> GetAsync(Guid id)
     {
-        var dto = await _tariffService.GetByIdAsync(id);
-        return dto == null ? NotFoundProblem("Tariff not found") : Ok(dto);
+        var result = await _tariffService.GetByIdAsync(id);
+        return HandleResult(result);
     }
 
     [HttpGet]
