@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { calculateCourierPayoutMinor } from '@/entities/payout';
 import { formatMoney } from '@/shared/lib/formatMoney';
 import { buttonClassName } from '@/shared/ui/button';
 import { Eyebrow } from '@/shared/ui/eyebrow';
@@ -7,10 +8,12 @@ import { Section } from '@/shared/ui/section';
 
 import styles from './CouriersHero.module.css';
 
-const PREVIEW_PAYOUT_GROSZ = 860;
+const PREVIEW_BOTTLES_COUNT = 30;
+const PREVIEW_CANS_COUNT = 10;
+const PREVIEW_PAYOUT_MINOR = calculateCourierPayoutMinor(PREVIEW_BOTTLES_COUNT + PREVIEW_CANS_COUNT);
 
 const PREVIEW_DETAILS = [
-  { term: 'Items', value: '30 bottles, 10 cans' },
+  { term: 'Items', value: `${PREVIEW_BOTTLES_COUNT} bottles, ${PREVIEW_CANS_COUNT} cans` },
   { term: 'Window', value: 'Today, 16:30-17:00' },
   { term: 'Drop-off', value: 'ul. Puławska 40' },
   { term: 'Bags', value: '2 large' },
@@ -42,7 +45,7 @@ export function CouriersHero() {
           <div className={styles.card}>
             <div className={styles.cardHeader}>
               <p className={styles.location}>Mokotów · 1.2 km</p>
-              <p className={styles.amount}>{formatMoney(PREVIEW_PAYOUT_GROSZ)}</p>
+              <p className={styles.amount}>{formatMoney(PREVIEW_PAYOUT_MINOR)}</p>
             </div>
             <dl className={styles.details}>
               {PREVIEW_DETAILS.map(({ term, value }) => (
