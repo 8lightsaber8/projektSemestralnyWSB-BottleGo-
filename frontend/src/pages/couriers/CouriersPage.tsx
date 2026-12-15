@@ -1,3 +1,4 @@
+import { CouriersBenefits } from './ui/CouriersBenefits';
 import { CouriersHero } from './ui/CouriersHero';
 
 export function CouriersPage() {
@@ -5,6 +6,7 @@ export function CouriersPage() {
     <>
       <title>For couriers - BottleGo</title>
       <CouriersHero />
+      <CouriersBenefits />
     </>
   );
 }
