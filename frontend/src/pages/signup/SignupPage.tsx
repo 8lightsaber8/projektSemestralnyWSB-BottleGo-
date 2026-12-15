@@ -1,5 +1,5 @@
 import { useForm } from 'react-hook-form';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { PASSWORD_MIN_LENGTH, signupFormSchema, type SignupFormValues } from '@/features/auth';
@@ -11,14 +11,30 @@ import { RadioCard } from '@/shared/ui/radio-card';
 
 import styles from './SignupPage.module.css';
 
+const DEFAULT_ROLE: SignupFormValues['role'] = 'client';
+
+function getInitialRole(value: string | null): SignupFormValues['role'] {
+  const result = signupFormSchema.shape.role.safeParse(value);
+
+  return result.success ? result.data : DEFAULT_ROLE;
+}
+
 export function SignupPage() {
+  const [searchParams] = useSearchParams();
+
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupFormSchema),
-    defaultValues: { role: 'client', fullName: '', email: '', password: '', accepted: false },
+    defaultValues: {
+      role: getInitialRole(searchParams.get('role')),
+      fullName: '',
+      email: '',
+      password: '',
+      accepted: false,
+    },
   });
 
   function onValid(data: SignupFormValues) {

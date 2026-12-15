@@ -1,3 +1,6 @@
+import { Link } from 'react-router';
+
+import { buttonClassName } from '@/shared/ui/button';
 import { Audiences } from '@/widgets/audiences';
 import { CtaBanner } from '@/widgets/cta-banner';
 import { DepositInfo } from '@/widgets/deposit-info';
@@ -14,7 +17,19 @@ export function HomePage() {
       <HowItWorks />
       <DepositInfo />
       <PricingOverview />
-      <CtaBanner />
+      <CtaBanner
+        title="Ready to clear the balcony?"
+        actions={
+          <>
+            <Link to="/order" className={buttonClassName({ variant: 'inverse' })}>
+              Order a pickup
+            </Link>
+            <Link to="/couriers" className={buttonClassName({ variant: 'inverseOutline' })}>
+              Become a courier
+            </Link>
+          </>
+        }
+      />
     </>
   );
 }
