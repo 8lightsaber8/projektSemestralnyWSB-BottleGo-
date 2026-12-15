@@ -1,27 +1,25 @@
-import { Link } from 'react-router';
+import type { ReactNode } from 'react';
 
-import { buttonClassName } from '@/shared/ui/button';
-import { Section } from '@/shared/ui/section';
+import { Section, type SectionTone } from '@/shared/ui/section';
 
 import styles from './CtaBanner.module.css';
 
-export function CtaBanner() {
-  const orderLinkClassName = buttonClassName({ variant: 'inverse' });
-  const courierLinkClassName = buttonClassName({ variant: 'inverseOutline' });
+export type CtaBannerTone = Extract<SectionTone, 'brand' | 'dark'>;
+
+export type CtaBannerProps = {
+  title: string;
+  actions: ReactNode;
+  tone?: CtaBannerTone;
+};
+
+export function CtaBanner(props: CtaBannerProps) {
+  const { title, actions, tone = 'dark' } = props;
 
   return (
-    <Section tone="dark">
+    <Section tone={tone}>
       <div className={styles.content}>
-        <h2 className={styles.title}>Ready to clear the balcony?</h2>
-
-        <div className={styles.actions}>
-          <Link to="/order" className={orderLinkClassName}>
-            Order a pickup
-          </Link>
-          <Link to="/couriers" className={courierLinkClassName}>
-            Become a courier
-          </Link>
-        </div>
+        <h2 className={styles.title}>{title}</h2>
+        <div className={styles.actions}>{actions}</div>
       </div>
     </Section>
   );
