@@ -1,3 +1,4 @@
+import { PlanCards } from './ui/PlanCards';
 import { PricingHeader } from './ui/PricingHeader';
 
 export function PricingPage() {
@@ -5,6 +6,7 @@ export function PricingPage() {
     <>
       <title>Pricing - BottleGo</title>
       <PricingHeader />
+      <PlanCards />
     </>
   );
 }
