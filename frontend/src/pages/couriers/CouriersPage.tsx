@@ -18,7 +18,7 @@ export function CouriersPage() {
       <CouriersBenefits />
       <CouriersSteps />
       <CouriersPayouts />
-      <Faq title="Courier FAQ" items={COURIER_FAQ_ITEMS} />
+      <Faq id="faq" title="Courier FAQ" items={COURIER_FAQ_ITEMS} />
       <CtaBanner
         tone="brand"
         title="Your first pickup can be today."

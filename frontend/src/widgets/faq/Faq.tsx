@@ -13,15 +13,16 @@ export type FaqProps = {
   title: string;
   items: FaqItem[];
   tone?: SectionTone;
+  id?: string;
 };
 
 export function Faq(props: FaqProps) {
-  const { title, items, tone } = props;
+  const { title, items, tone, id } = props;
 
   const titleId = useId();
 
   return (
-    <Section tone={tone} aria-labelledby={titleId}>
+    <Section id={id} tone={tone} aria-labelledby={titleId}>
       <div className={styles.inner}>
         <h2 id={titleId} className={styles.title}>
           {title}
