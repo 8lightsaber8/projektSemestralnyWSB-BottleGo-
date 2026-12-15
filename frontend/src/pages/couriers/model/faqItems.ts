@@ -1,13 +1,6 @@
-import { Section } from '@/shared/ui/section';
+import type { FaqItem } from '@/widgets/faq';
 
-import styles from './CouriersFaq.module.css';
-
-type FaqItem = {
-  question: string;
-  answer: string;
-};
-
-const FAQ_ITEMS: FaqItem[] = [
+export const COURIER_FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Do I need a car?',
     answer:
@@ -32,23 +25,3 @@ const FAQ_ITEMS: FaqItem[] = [
       'You enter the number of items the machine accepted. Your payout and the client’s deposit are calculated from that number, rejected items are recorded too.',
   },
 ];
-
-export function CouriersFaq() {
-  return (
-    <Section aria-labelledby="couriers-faq-title">
-      <div className={styles.inner}>
-        <h2 id="couriers-faq-title" className={styles.title}>
-          Courier FAQ
-        </h2>
-        <div className={styles.list}>
-          {FAQ_ITEMS.map(({ question, answer }, index) => (
-            <details key={question} className={styles.item} open={index === 0}>
-              <summary className={styles.question}>{question}</summary>
-              <p className={styles.answer}>{answer}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </Section>
-  );
-}
