@@ -1,5 +1,6 @@
 import { CouriersBenefits } from './ui/CouriersBenefits';
 import { CouriersHero } from './ui/CouriersHero';
+import { CouriersPayouts } from './ui/CouriersPayouts';
 import { CouriersSteps } from './ui/CouriersSteps';
 
 export function CouriersPage() {
@@ -9,6 +10,7 @@ export function CouriersPage() {
       <CouriersHero />
       <CouriersBenefits />
       <CouriersSteps />
+      <CouriersPayouts />
     </>
   );
 }
