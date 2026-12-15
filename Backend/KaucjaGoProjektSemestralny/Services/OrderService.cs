@@ -26,6 +26,11 @@ public class OrderService : IOrderService
 
     public async Task<Result<OrderResponse>> CreateAsync(CreateOrderRequest request, Guid clientId)
     {
+        if (request.TariffId == Guid.Empty)
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Invalid tariff id"
+            );
         if (clientId == Guid.Empty)
             return Result<OrderResponse>.Failure(ResultStatus.InvalidRequest, "ClientId is empty");
         if (request.Items is null || request.Items.Count == 0)
@@ -35,8 +40,10 @@ public class OrderService : IOrderService
         if (tariff is null)
             return Result<OrderResponse>.Failure(ResultStatus.NotFound, "Tariff not found");
         if (request.Items.Any(item => item.Quantity <= 0))
-            throw new ArgumentOutOfRangeException(nameof(request.Items));
-        var totalItems = request.Items.Sum(item => item.Quantity);
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Invalid item quantity"
+            );        var totalItems = request.Items.Sum(item => item.Quantity);
         if (totalItems < tariff.MinimumItems)
             return Result<OrderResponse>.Failure(ResultStatus.InvalidRequest,
                 $"Order does not meet the minimum item requirement of {tariff.MinimumItems}.");
@@ -88,13 +95,13 @@ public class OrderService : IOrderService
         else if (userRole == UserRole.Client &&
                  order.ClientId != userId)
         {
-          return Result<OrderResponse>.Failure(ResultStatus.InvalidRequest,
+          return Result<OrderResponse>.Failure(ResultStatus.Forbidden,
             "User is not a client.");
         }
         else if (userRole == UserRole.Courier &&
                  order.CourierId != userId)
         {
-            return Result<OrderResponse>.Failure(ResultStatus.InvalidRequest, "You cannot access this order");
+            return Result<OrderResponse>.Failure(ResultStatus.Forbidden, "You cannot access this order");
         }
         else if (userRole != UserRole.Client &&
                  userRole != UserRole.Courier)
@@ -223,7 +230,10 @@ public class OrderService : IOrderService
             return Result<OrderResponse>.Failure(
                 ResultStatus.InvalidRequest,
                 "Request must contain items.");
-
+        if (request.Items.Values.Any(x => x.RejectedQuantity < 0))
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Rejected quantity cannot be negative.");
         if (request.Items.Keys.Any(id => id == Guid.Empty))
             return Result<OrderResponse>.Failure(
                 ResultStatus.InvalidRequest,
@@ -236,10 +246,7 @@ public class OrderService : IOrderService
             return Result<OrderResponse>.Failure(
                 ResultStatus.InvalidRequest,
                 "You cannot pick up order items");
-        if (request.Items.Values.Any(x => x.RejectedQuantity < 0))
-            return Result<OrderResponse>.Failure(
-                ResultStatus.InvalidRequest,
-                "Rejected quantity cannot be negative.");
+
         if (order.OrderItems.Any(item => !request.Items.ContainsKey(item.Id)))
             return Result<OrderResponse>.Failure(
                 ResultStatus.InvalidRequest,
