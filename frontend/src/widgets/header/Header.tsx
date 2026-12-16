@@ -29,11 +29,17 @@ function MenuIcon({ isOpen }: MenuIconProps) {
   );
 }
 
-const NAV_LINKS = [
-  { label: 'How it works', href: '/#how-it-works', isAnchor: true },
-  { label: 'What we accept', href: '/#what-we-accept', isAnchor: true },
-  { label: 'Pricing', href: '/#pricing', isAnchor: true },
-  { label: 'For couriers', href: '/couriers', isAnchor: false },
+type NavItem = {
+  label: string;
+  to: string;
+  isAnchor: boolean;
+};
+
+const NAV_LINKS: NavItem[] = [
+  { label: 'How it works', to: '/#how-it-works', isAnchor: true },
+  { label: 'What we accept', to: '/#what-we-accept', isAnchor: true },
+  { label: 'Pricing', to: '/pricing', isAnchor: false },
+  { label: 'For couriers', to: '/couriers', isAnchor: false },
 ];
 
 export function Header() {
@@ -81,15 +87,15 @@ export function Header() {
           <div className={menuClassName} id={menuId}>
             <nav aria-label="Main">
               <ul className={styles.navList}>
-                {NAV_LINKS.map(({ label, href, isAnchor }) => (
+                {NAV_LINKS.map(({ label, to, isAnchor }) => (
                   <li key={label}>
                     {isAnchor ? (
-                      <Link to={href} className={styles.navLink} onClick={handleMenuLinkClick}>
+                      <Link to={to} className={styles.navLink} onClick={handleMenuLinkClick}>
                         {label}
                       </Link>
                     ) : (
                       <NavLink
-                        to={href}
+                        to={to}
                         className={({ isActive }) => cn(styles.navLink, isActive && styles.navLinkActive)}
                         onClick={handleMenuLinkClick}
                       >

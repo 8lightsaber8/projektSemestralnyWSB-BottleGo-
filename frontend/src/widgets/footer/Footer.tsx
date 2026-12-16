@@ -12,7 +12,7 @@ const FOOTER_COLUMNS = [
     links: [
       { label: 'How it works', to: '/#how-it-works' },
       { label: 'What we accept', to: '/#what-we-accept' },
-      { label: 'Pricing', to: '/#pricing' },
+      { label: 'Pricing', to: '/pricing' },
     ],
   },
 

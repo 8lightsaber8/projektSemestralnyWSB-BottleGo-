@@ -1,0 +1,9 @@
+.section {
+  padding-top: 0;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}

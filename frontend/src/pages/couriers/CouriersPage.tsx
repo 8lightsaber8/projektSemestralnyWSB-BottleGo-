@@ -2,9 +2,10 @@ import { Link } from 'react-router';
 
 import { buttonClassName } from '@/shared/ui/button';
 import { CtaBanner } from '@/widgets/cta-banner';
+import { Faq } from '@/widgets/faq';
 
+import { COURIER_FAQ_ITEMS } from './model/faqItems';
 import { CouriersBenefits } from './ui/CouriersBenefits';
-import { CouriersFaq } from './ui/CouriersFaq';
 import { CouriersHero } from './ui/CouriersHero';
 import { CouriersPayouts } from './ui/CouriersPayouts';
 import { CouriersSteps } from './ui/CouriersSteps';
@@ -17,7 +18,7 @@ export function CouriersPage() {
       <CouriersBenefits />
       <CouriersSteps />
       <CouriersPayouts />
-      <CouriersFaq />
+      <Faq id="faq" title="Courier FAQ" items={COURIER_FAQ_ITEMS} />
       <CtaBanner
         tone="brand"
         title="Your first pickup can be today."
