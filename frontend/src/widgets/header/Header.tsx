@@ -38,7 +38,7 @@ type NavItem = {
 const NAV_LINKS: NavItem[] = [
   { label: 'How it works', to: '/#how-it-works', isAnchor: true },
   { label: 'What we accept', to: '/#what-we-accept', isAnchor: true },
-  { label: 'Pricing', to: '/#pricing', isAnchor: true },
+  { label: 'Pricing', to: '/pricing', isAnchor: false },
   { label: 'For couriers', to: '/couriers', isAnchor: false },
 ];
 
