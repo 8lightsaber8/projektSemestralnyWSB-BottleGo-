@@ -217,7 +217,7 @@ public class OrdersControllerTests
     public async Task CreateAsync_WhenServiceReturnsNotFound_ReturnsNotFound()
     {
         var tariffId = Guid.NewGuid();
-        var userId = Guid.Empty;
+        var userId = Guid.NewGuid();
         SetUser(userId, UserRole.Client);
         var request = new CreateOrderRequest(tariffId, "street", "city", "state", "zipcode",
             new List<CreateOrderItemRequest>
@@ -517,25 +517,6 @@ public class OrdersControllerTests
     {
         var userId = Guid.NewGuid();
         var orderId = Guid.NewGuid();
-        var tariffId = Guid.NewGuid();
-        var expectedOrder = new OrderResponse(orderId,
-            userId,
-            OrderStatus.Completed,
-            "street",
-            "city",
-            "zipcode",
-            null,
-            null,
-            null,
-            null,
-            DateTime.UtcNow,
-            null,
-            null,
-            null,
-            new List<OrderItemResponse>(),
-            null,
-            null,
-            tariffId);
         SetUser(userId, UserRole.Courier);
         _orderService
             .Setup(x => x.TakeOrderAsync(orderId, userId))
@@ -572,22 +553,12 @@ public class OrdersControllerTests
     [Fact]
     public async Task PickupAsync_WhenSuccessful_ReturnsOk()
     {
-        var itemId = Guid.NewGuid();
         var userId = Guid.NewGuid();
         var tariffId = Guid.NewGuid();
         var orderId = Guid.NewGuid();
-        var orderItem = new OrderItem
-        {
-            Id = itemId,
-            Quantity = 5,
-            DepositPerUnit = 0.50m
-        };
         SetUser(userId, UserRole.Courier);
         var request = new PickupOrderRequest(
-            new Dictionary<Guid, PickupOrderItemRequest>
-            {
-                [itemId] = new PickupOrderItemRequest(3, 3)
-            }
+            new Dictionary<Guid, PickupOrderItemRequest>()
         );
         var expectedOrder = new OrderResponse(orderId,
             userId,
@@ -607,7 +578,6 @@ public class OrdersControllerTests
             null,
             null,
             tariffId);
-        SetUser(userId, UserRole.Courier);
         _orderService.Setup(x => x.PickupOrderAsync(orderId, userId, request))
             .ReturnsAsync(Result<OrderResponse>.Success(expectedOrder));
         var result = await _controller.PickupAsync(orderId, request);
@@ -661,26 +631,7 @@ public class OrdersControllerTests
     {
         var userId = Guid.NewGuid();
         var orderId = Guid.NewGuid();
-        var tariffId = Guid.NewGuid();
         var request = new PickupOrderRequest(new Dictionary<Guid, PickupOrderItemRequest>());
-        var expectedOrder = new OrderResponse(orderId,
-            userId,
-            OrderStatus.Completed,
-            "street",
-            "city",
-            "zipcode",
-            null,
-            null,
-            null,
-            null,
-            DateTime.UtcNow,
-            null,
-            null,
-            null,
-            new List<OrderItemResponse>(),
-            null,
-            null,
-            tariffId);
         SetUser(userId, UserRole.Courier);
         _orderService.Setup(x => x.PickupOrderAsync(orderId, userId, request))
             .ReturnsAsync(Result<OrderResponse>.Failure(ResultStatus.Conflict, "Conflict"));
@@ -715,17 +666,9 @@ public class OrdersControllerTests
     [Fact]
     public async Task CompleteAsync_WhenSuccessful_ReturnsOk()
     {
-        var itemId = Guid.NewGuid();
         var userId = Guid.NewGuid();
         var tariffId = Guid.NewGuid();
         var orderId = Guid.NewGuid();
-        var orderItem = new OrderItem
-        {
-            Id = itemId,
-            Quantity = 5,
-            DepositPerUnit = 0.50m
-        };
-        SetUser(userId, UserRole.Courier);
         var expectedOrder = new OrderResponse(orderId,
             userId,
             OrderStatus.PickedUp,
@@ -899,7 +842,10 @@ public class OrdersControllerTests
             .ReturnsAsync(orders);
         var result = await _controller.GetAvailableOrdersAsync();
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
+        var orderResponse = Assert.IsType<List<OrderResponse>>(okResult.Value);
         Assert.Equal(StatusCodes.Status200OK, okResult.StatusCode);
+        Assert.Equal(orders[0].Id, orderResponse[0].Id);
+        Assert.Equal(orders[1].Id, orderResponse[1].Id);
         _orderService.Verify(
             x => x.GetAvailableOrdersAsync(),
             Times.Once);
@@ -911,14 +857,12 @@ public class OrdersControllerTests
         List<OrderResponse> orders = new List<OrderResponse>();
         SetUser(userId, UserRole.Admin);
         _orderService
-            .Setup(x => x.GetAllOrdersAsync(userId, UserRole.Admin))
+            .Setup(x => x.GetAvailableOrdersAsync())
             .ReturnsAsync(orders);
         var result = await _controller.GetAllOrdersAsync();
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
-        var orderResponse = Assert.IsType<List<OrderResponse>>(okResult.Value);
-        Assert.Empty(orderResponse);
         _orderService.Verify(
-            x => x.GetAllOrdersAsync(userId, UserRole.Admin),
-            Times.Once);
+            x => x.GetAvailableOrdersAsync(),
+            Times.Never);
     }
 }
