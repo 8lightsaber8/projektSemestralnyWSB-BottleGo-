@@ -44,10 +44,12 @@ public class OrdersController : ApiControllerBase
     [HttpGet]
     public async Task<ActionResult<List<OrderResponse>>> GetAllOrdersAsync()
     {
-        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        if (!Enum.TryParse<UserRole>(
-                User.FindFirstValue(ClaimTypes.Role),
-                out var userRole))
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!Guid.TryParse(userIdClaim, out var userId))
+            return BadRequestProblem("Invalid user ID");        if (!Enum.TryParse<UserRole>(
+                                                                        User.FindFirstValue(ClaimTypes.Role),
+                                                                        out var userRole))
         {
             return ForbiddenProblem("Invalid user role");
         }

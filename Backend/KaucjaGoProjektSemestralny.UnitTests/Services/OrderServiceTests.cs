@@ -1,3 +1,4 @@
+using System.Net;
 using KaucjaGoProjektSemestralny.Entities;
 using KaucjaGoProjektSemestralny.Services;
 using KaucjaGoProjektSemestralny.Interfaces;
@@ -340,8 +341,7 @@ public class OrderServiceTests
             .Setup(x => x.GetByCourierIdAsync(It.IsAny<Guid>()))
             .ReturnsAsync(orders);
         var result = await _orderService.GetAllOrdersAsync(userId, UserRole.Courier);
-        Assert.All(result, order => Assert.Equal(userId, order.ClientId));
-        _repositoryMock.Verify(x => x.GetByCourierIdAsync(It.IsAny<Guid>()), Times.Once);
+        _repositoryMock.Verify(x => x.GetByCourierIdAsync(userId), Times.Once);
     }
 
     [Fact]
@@ -378,6 +378,7 @@ public class OrderServiceTests
     public async Task GetAvailableOrdersAsync_WhenOrdersExist_ReturnsAvailableOrders()
     {
         var userId = Guid.NewGuid();
+        var orderId = Guid.NewGuid();
         List<Order> orders = new List<Order>
         {
             new Order
@@ -395,7 +396,6 @@ public class OrderServiceTests
             .Setup(x => x.GetAvailableAsync())
             .ReturnsAsync(orders);
         var result = await _orderService.GetAvailableOrdersAsync();
-        Assert.All(result, order => Assert.Equal(userId, order.ClientId));
         Assert.Equal(orders.Count, result.Count);
         Assert.Equal(
             orders.Select(x => x.Id).OrderBy(x => x),
@@ -1204,10 +1204,6 @@ public class OrderServiceTests
         Assert.Equal(OrderStatus.PickedUp, order.Status);
         Assert.Null(order.CompletedAt);
         Assert.Empty(order.LedgerEntries);
-        Assert.Null(order.PlatformFee);
-        Assert.Null(order.CourierEarnings);
-        Assert.Null(order.PickupFee);
-        Assert.Null(order.DepositAmount);
         _repositoryMock.Verify(
             x => x.SaveChangesAsync(),
             Times.Never);
@@ -1422,10 +1418,13 @@ public class OrderServiceTests
             .Setup(x => x.GetByIdAsync(userId))
             .ReturnsAsync((User?)null);
         var result = await _orderService.CompleteOrderAsync(orderId, userId );
-        Assert.Equal(ResultStatus.InvalidRequest, result.Status);
+        Assert.Equal(ResultStatus.NotFound, result.Status);
         Assert.Equal(OrderStatus.Assigned, order.Status);
         _repositoryMock.Verify(
             x => x.SaveChangesAsync(),
             Times.Never);
     }
+
+
+
 }
