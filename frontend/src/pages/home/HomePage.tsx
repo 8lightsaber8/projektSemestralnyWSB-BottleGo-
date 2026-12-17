@@ -1,12 +1,13 @@
 import { Link } from 'react-router';
 
 import { buttonClassName } from '@/shared/ui/button';
-import { Audiences } from '@/widgets/audiences';
 import { CtaBanner } from '@/widgets/cta-banner';
-import { DepositInfo } from '@/widgets/deposit-info';
-import { Hero } from '@/widgets/hero';
-import { HowItWorks } from '@/widgets/how-it-works';
-import { PricingOverview } from '@/widgets/pricing-overview';
+
+import { Audiences } from './ui/audiences';
+import { DepositInfo } from './ui/deposit-info';
+import { Hero } from './ui/hero';
+import { HowItWorks } from './ui/how-it-works';
+import { PricingOverview } from './ui/pricing-overview';
 
 export function HomePage() {
   return (
