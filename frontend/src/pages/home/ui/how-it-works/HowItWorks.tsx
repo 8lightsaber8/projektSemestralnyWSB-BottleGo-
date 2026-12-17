@@ -1,3 +1,4 @@
+import { formatStepNumber } from '@/shared/lib/formatStepNumber';
 import { Section } from '@/shared/ui/section';
 import { SectionHeading } from '@/shared/ui/section-heading';
 
@@ -24,7 +25,7 @@ export function HowItWorks() {
           {PICKUP_STEPS.map(({ title, text }, index) => (
             <li key={title} className={styles.step}>
               <span className={styles.number} aria-hidden="true">
-                {(index + 1).toString().padStart(2, '0')}
+                {formatStepNumber(index)}
               </span>
               <div className={styles.stepBody}>
                 <h3 className={styles.stepTitle}>{title}</h3>
