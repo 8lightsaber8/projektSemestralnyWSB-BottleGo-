@@ -1,3 +1,4 @@
+import { SECTION_IDS } from '@/shared/config/routes';
 import { Faq } from '@/widgets/faq';
 import { PageHeader } from '@/widgets/page-header';
 
@@ -15,7 +16,7 @@ export function PricingPage() {
       />
       <PlanCards />
       <PlanComparison />
-      <Faq title="Frequently asked questions" items={PRICING_FAQ_ITEMS} tone="subtle" />
+      <Faq id={SECTION_IDS.pricingFaq} title="Frequently asked questions" items={PRICING_FAQ_ITEMS} tone="subtle" />
     </>
   );
 }

@@ -3,6 +3,7 @@ export const SECTION_IDS = {
   whatWeAccept: 'what-we-accept',
   courierFaq: 'faq',
   courierPayouts: 'payouts',
+  pricingFaq: 'faq',
 } as const;
 
 export const ROUTES = {
@@ -21,4 +22,5 @@ export const ROUTES = {
   howItWorks: `/#${SECTION_IDS.howItWorks}`,
   whatWeAccept: `/#${SECTION_IDS.whatWeAccept}`,
   courierFaq: `/couriers#${SECTION_IDS.courierFaq}`,
+  pricingFaq: `/pricing#${SECTION_IDS.pricingFaq}`,
 } as const;
