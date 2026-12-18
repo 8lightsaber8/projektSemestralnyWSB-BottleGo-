@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { ROUTES } from '@/shared/config/routes';
 import { buttonClassName } from '@/shared/ui/button';
 
 import styles from './CourierTeaser.module.css';
@@ -15,7 +16,7 @@ export function CourierTeaser() {
         <li className={styles.item}>Paid for every pickup</li>
         <li className={styles.item}>Bike, scooter or car - your choice</li>
       </ul>
-      <Link to="/couriers" className={buttonClassName({ fullWidth: true })}>
+      <Link to={ROUTES.couriers} className={buttonClassName({ fullWidth: true })}>
         Become a courier
       </Link>
       <p className={styles.note}>Paid for every completed pickup.</p>

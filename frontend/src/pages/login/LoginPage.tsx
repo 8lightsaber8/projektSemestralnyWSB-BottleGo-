@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { loginFormSchema, type LoginFormValues } from '@/features/auth';
+import { ROUTES } from '@/shared/config/routes';
 import { Button } from '@/shared/ui/button';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Form } from '@/shared/ui/form';
@@ -43,7 +44,7 @@ export function LoginPage() {
           type="password"
           label="Password"
           labelAction={
-            <Link className={styles.forgotLink} to="/forgot-password">
+            <Link className={styles.forgotLink} to={ROUTES.forgotPassword}>
               Forgot password?
             </Link>
           }

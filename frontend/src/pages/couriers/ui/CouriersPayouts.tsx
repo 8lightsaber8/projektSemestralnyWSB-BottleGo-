@@ -3,6 +3,7 @@ import {
   COURIER_BASE_PAYOUT_MINOR,
   COURIER_PAYOUT_PER_ITEM_MINOR,
 } from '@/entities/payout';
+import { SECTION_IDS } from '@/shared/config/routes';
 import { formatMoney } from '@/shared/lib/formatMoney';
 import { Section } from '@/shared/ui/section';
 import { SectionHeading } from '@/shared/ui/section-heading';
@@ -28,7 +29,7 @@ const EXAMPLE_ITEMS = 50;
 
 export function CouriersPayouts() {
   return (
-    <Section id="payouts" tone="subtle">
+    <Section id={SECTION_IDS.courierPayouts} tone="subtle">
       <div className={styles.inner}>
         <SectionHeading
           title="How payouts work"

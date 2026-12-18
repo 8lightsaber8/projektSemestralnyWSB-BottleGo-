@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 
 import { type Plan, PLANS } from '@/entities/plan';
+import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/formatMoney';
 import { buttonClassName } from '@/shared/ui/button';
@@ -51,7 +52,7 @@ export function PlanCards() {
                 ))}
               </ul>
               <Link
-                to="/signup"
+                to={ROUTES.signup}
                 className={buttonClassName({
                   variant: plan.isFeatured ? 'primary' : 'outline',
                   size: 'lg',

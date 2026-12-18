@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 
 import styles from './Logo.module.css';
@@ -33,7 +34,7 @@ export function Logo(props: LogoProps) {
   const logoClassName = cn(styles.logo, styles[tone], className);
 
   return (
-    <Link to="/" className={logoClassName}>
+    <Link to={ROUTES.home} className={logoClassName}>
       {withIcon && <LogoIcon />}
       <span className={styles.text}>BottleGo</span>
     </Link>

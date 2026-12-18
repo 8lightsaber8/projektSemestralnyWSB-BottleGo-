@@ -1,3 +1,4 @@
+import { ROUTES } from '@/shared/config/routes';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Select } from '@/shared/ui/select';
@@ -6,7 +7,7 @@ import styles from './BookingForm.module.css';
 
 export function BookingForm() {
   return (
-    <form className={styles.form} action="/order" method="get">
+    <form className={styles.form} action={ROUTES.order} method="get">
       <Input label="Pickup address" name="address" placeholder="ul. Nowogrodzka 12, Warszawa" required />
 
       <div className={styles.row}>

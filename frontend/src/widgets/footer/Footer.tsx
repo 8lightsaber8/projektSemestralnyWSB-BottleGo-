@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 
 import { CONTACT_EMAIL } from '@/shared/config/contacts';
+import { ROUTES } from '@/shared/config/routes';
 import { Container } from '@/shared/ui/container';
 import { Logo } from '@/shared/ui/logo';
 
@@ -10,27 +11,27 @@ const FOOTER_COLUMNS = [
   {
     title: 'Service',
     links: [
-      { label: 'How it works', to: '/#how-it-works' },
-      { label: 'What we accept', to: '/#what-we-accept' },
-      { label: 'Pricing', to: '/pricing' },
+      { label: 'How it works', to: ROUTES.howItWorks },
+      { label: 'What we accept', to: ROUTES.whatWeAccept },
+      { label: 'Pricing', to: ROUTES.pricing },
     ],
   },
 
   {
     title: 'Couriers',
     links: [
-      { label: 'Become a courier', to: '/couriers' },
-      { label: 'Courier FAQ', to: '/couriers#faq' },
-      { label: 'Courier login', to: '/login' },
+      { label: 'Become a courier', to: ROUTES.couriers },
+      { label: 'Courier FAQ', to: ROUTES.courierFaq },
+      { label: 'Courier login', to: ROUTES.login },
     ],
   },
 
   {
     title: 'Company',
     links: [
-      { label: 'Help & FAQ', to: '/help' },
-      { label: 'Terms of service', to: '/terms' },
-      { label: 'Privacy policy', to: '/privacy' },
+      { label: 'Help & FAQ', to: ROUTES.help },
+      { label: 'Terms of service', to: ROUTES.terms },
+      { label: 'Privacy policy', to: ROUTES.privacy },
     ],
   },
 ];

@@ -1,3 +1,5 @@
+import { SECTION_IDS } from '@/shared/config/routes';
+import { formatStepNumber } from '@/shared/lib/formatStepNumber';
 import { Section } from '@/shared/ui/section';
 import { SectionHeading } from '@/shared/ui/section-heading';
 
@@ -17,14 +19,14 @@ const PICKUP_STEPS: Step[] = [
 
 export function HowItWorks() {
   return (
-    <Section id="how-it-works">
+    <Section id={SECTION_IDS.howItWorks}>
       <div className={styles.inner}>
         <SectionHeading title="How a pickup works" />
         <ol className={styles.list}>
           {PICKUP_STEPS.map(({ title, text }, index) => (
             <li key={title} className={styles.step}>
               <span className={styles.number} aria-hidden="true">
-                {(index + 1).toString().padStart(2, '0')}
+                {formatStepNumber(index)}
               </span>
               <div className={styles.stepBody}>
                 <h3 className={styles.stepTitle}>{title}</h3>

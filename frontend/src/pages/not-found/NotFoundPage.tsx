@@ -1,36 +1,19 @@
 import { Link } from 'react-router';
 
+import { ROUTES } from '@/shared/config/routes';
 import { buttonClassName } from '@/shared/ui/button';
 import { Eyebrow } from '@/shared/ui/eyebrow';
+import { ArrowIcon } from '@/shared/ui/icons';
 import { Section } from '@/shared/ui/section';
 
 import styles from './NotFoundPage.module.css';
 
 const HELPFUL_LINKS = [
-  { label: 'How it works', to: '/#how-it-works' },
-  { label: 'Pricing', to: '/pricing' },
-  { label: 'For couriers', to: '/couriers' },
-  { label: 'Help & FAQ', to: '/help' },
+  { label: 'How it works', to: ROUTES.howItWorks },
+  { label: 'Pricing', to: ROUTES.pricing },
+  { label: 'For couriers', to: ROUTES.couriers },
+  { label: 'Help & FAQ', to: ROUTES.help },
 ];
-
-function ArrowIcon() {
-  return (
-    <svg
-      className={styles.arrow}
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.25"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M4 12h15M13 6l6 6-6 6" />
-    </svg>
-  );
-}
 
 export function NotFoundPage() {
   return (
@@ -49,10 +32,10 @@ export function NotFoundPage() {
           </p>
 
           <div className={styles.actions}>
-            <Link to="/" className={buttonClassName({ size: 'lg' })}>
+            <Link to={ROUTES.home} className={buttonClassName({ size: 'lg' })}>
               Go to home page
             </Link>
-            <Link to="/order" className={buttonClassName({ variant: 'outline', size: 'lg' })}>
+            <Link to={ROUTES.order} className={buttonClassName({ variant: 'outline', size: 'lg' })}>
               Order a pickup
             </Link>
           </div>
@@ -69,7 +52,7 @@ export function NotFoundPage() {
                 <li key={to}>
                   <Link to={to} className={styles.link}>
                     {label}
-                    <ArrowIcon />
+                    <ArrowIcon className={styles.arrow} />
                   </Link>
                 </li>
               ))}

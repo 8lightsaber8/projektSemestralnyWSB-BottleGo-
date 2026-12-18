@@ -1,12 +1,14 @@
 import { Link } from 'react-router';
 
+import { ROUTES } from '@/shared/config/routes';
 import { buttonClassName } from '@/shared/ui/button';
-import { Audiences } from '@/widgets/audiences';
 import { CtaBanner } from '@/widgets/cta-banner';
-import { DepositInfo } from '@/widgets/deposit-info';
-import { Hero } from '@/widgets/hero';
-import { HowItWorks } from '@/widgets/how-it-works';
-import { PricingOverview } from '@/widgets/pricing-overview';
+
+import { Audiences } from './ui/audiences';
+import { DepositInfo } from './ui/deposit-info';
+import { Hero } from './ui/hero';
+import { HowItWorks } from './ui/how-it-works';
+import { PricingOverview } from './ui/pricing-overview';
 
 export function HomePage() {
   return (
@@ -21,10 +23,10 @@ export function HomePage() {
         title="Ready to clear the balcony?"
         actions={
           <>
-            <Link to="/order" className={buttonClassName({ variant: 'inverse' })}>
+            <Link to={ROUTES.order} className={buttonClassName({ variant: 'inverse' })}>
               Order a pickup
             </Link>
-            <Link to="/couriers" className={buttonClassName({ variant: 'inverseOutline' })}>
+            <Link to={ROUTES.couriers} className={buttonClassName({ variant: 'inverseOutline' })}>
               Become a courier
             </Link>
           </>
