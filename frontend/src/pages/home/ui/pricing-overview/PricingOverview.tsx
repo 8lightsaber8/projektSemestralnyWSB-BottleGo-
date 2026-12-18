@@ -1,4 +1,5 @@
 import { type PlanComparisonRow, PlanComparisonTable, renderYesNo } from '@/entities/plan';
+import { ROUTES } from '@/shared/config/routes';
 import { formatMoney } from '@/shared/lib/formatMoney';
 import { ArrowLink } from '@/shared/ui/arrow-link';
 import { Section } from '@/shared/ui/section';
@@ -14,11 +15,11 @@ const PLAN_ROWS: PlanComparisonRow[] = [
 
 export function PricingOverview() {
   return (
-    <Section id="pricing">
+    <Section>
       <div className={styles.inner}>
         <SectionHeading
           title="Two plans. No surprises."
-          action={<ArrowLink to="/pricing">Compare plans and FAQ</ArrowLink>}
+          action={<ArrowLink to={ROUTES.pricing}>Compare plans and FAQ</ArrowLink>}
         />
         <PlanComparisonTable rows={PLAN_ROWS} label="Plans comparison" showPrices highlightFeatured />
       </div>

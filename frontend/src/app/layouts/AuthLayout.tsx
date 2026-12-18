@@ -1,13 +1,14 @@
 import { Link, NavLink, Outlet } from 'react-router';
 
+import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { Section } from '@/shared/ui/section';
 
 import styles from './AuthLayout.module.css';
 
 const AUTH_LINKS = [
-  { label: 'Log in', to: '/login' },
-  { label: 'Sign up', to: '/signup' },
+  { label: 'Log in', to: ROUTES.login },
+  { label: 'Sign up', to: ROUTES.signup },
 ];
 
 const ROLES = [
@@ -52,7 +53,7 @@ export function AuthLayout() {
 
           <p className={styles.help}>
             Problems logging in?{' '}
-            <Link to="/help" className={styles.helpLink}>
+            <Link to={ROUTES.help} className={styles.helpLink}>
               Help &amp; FAQ
             </Link>
           </p>

@@ -1,6 +1,8 @@
 import { Link } from 'react-router';
 
 import { calculateCourierPayoutMinor } from '@/entities/payout';
+import { getSignupPath } from '@/features/auth';
+import { SECTION_IDS } from '@/shared/config/routes';
 import { formatMoney } from '@/shared/lib/formatMoney';
 import { buttonClassName } from '@/shared/ui/button';
 import { Eyebrow } from '@/shared/ui/eyebrow';
@@ -31,10 +33,13 @@ export function CouriersHero() {
             accept.
           </p>
           <div className={styles.actions}>
-            <Link to="/signup?role=courier" className={buttonClassName({ variant: 'inverse', size: 'lg' })}>
+            <Link to={getSignupPath('courier')} className={buttonClassName({ variant: 'inverse', size: 'lg' })}>
               Sign up as a courier
             </Link>
-            <a href="#payouts" className={buttonClassName({ variant: 'inverseOutline', size: 'lg' })}>
+            <a
+              href={`#${SECTION_IDS.courierPayouts}`}
+              className={buttonClassName({ variant: 'inverseOutline', size: 'lg' })}
+            >
               How payouts work
             </a>
           </div>

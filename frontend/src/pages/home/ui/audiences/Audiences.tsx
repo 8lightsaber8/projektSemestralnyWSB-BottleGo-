@@ -1,3 +1,4 @@
+import { ROUTES } from '@/shared/config/routes';
 import { ArrowLink } from '@/shared/ui/arrow-link';
 import { Eyebrow } from '@/shared/ui/eyebrow';
 import { Section } from '@/shared/ui/section';
@@ -27,7 +28,7 @@ const AUDIENCES: Audience[] = [
       'See the courier on the map while they drive to you',
       'Deposit credited after drop-off at a collection point',
     ],
-    link: { label: 'Order a pickup', to: '/order' },
+    link: { label: 'Order a pickup', to: ROUTES.order },
   },
   {
     eyebrow: 'for couriers',
@@ -38,7 +39,7 @@ const AUDIENCES: Audience[] = [
       'On foot, by bike or by car',
       'Earnings and history in one place',
     ],
-    link: { label: 'Become a courier', to: '/couriers' },
+    link: { label: 'Become a courier', to: ROUTES.couriers },
   },
 ];
 

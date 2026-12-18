@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { ROUTES } from '@/shared/config/routes';
 import { buttonClassName } from '@/shared/ui/button';
 import { Eyebrow } from '@/shared/ui/eyebrow';
 import { ArrowIcon } from '@/shared/ui/icons';
@@ -8,10 +9,10 @@ import { Section } from '@/shared/ui/section';
 import styles from './NotFoundPage.module.css';
 
 const HELPFUL_LINKS = [
-  { label: 'How it works', to: '/#how-it-works' },
-  { label: 'Pricing', to: '/pricing' },
-  { label: 'For couriers', to: '/couriers' },
-  { label: 'Help & FAQ', to: '/help' },
+  { label: 'How it works', to: ROUTES.howItWorks },
+  { label: 'Pricing', to: ROUTES.pricing },
+  { label: 'For couriers', to: ROUTES.couriers },
+  { label: 'Help & FAQ', to: ROUTES.help },
 ];
 
 export function NotFoundPage() {
@@ -31,10 +32,10 @@ export function NotFoundPage() {
           </p>
 
           <div className={styles.actions}>
-            <Link to="/" className={buttonClassName({ size: 'lg' })}>
+            <Link to={ROUTES.home} className={buttonClassName({ size: 'lg' })}>
               Go to home page
             </Link>
-            <Link to="/order" className={buttonClassName({ variant: 'outline', size: 'lg' })}>
+            <Link to={ROUTES.order} className={buttonClassName({ variant: 'outline', size: 'lg' })}>
               Order a pickup
             </Link>
           </div>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { ROUTES } from '@/shared/config/routes';
 import { buttonClassName } from '@/shared/ui/button';
 import { CtaBanner } from '@/widgets/cta-banner';
 
@@ -22,10 +23,10 @@ export function HomePage() {
         title="Ready to clear the balcony?"
         actions={
           <>
-            <Link to="/order" className={buttonClassName({ variant: 'inverse' })}>
+            <Link to={ROUTES.order} className={buttonClassName({ variant: 'inverse' })}>
               Order a pickup
             </Link>
-            <Link to="/couriers" className={buttonClassName({ variant: 'inverseOutline' })}>
+            <Link to={ROUTES.couriers} className={buttonClassName({ variant: 'inverseOutline' })}>
               Become a courier
             </Link>
           </>

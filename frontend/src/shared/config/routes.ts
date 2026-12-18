@@ -2,6 +2,7 @@ export const SECTION_IDS = {
   howItWorks: 'how-it-works',
   whatWeAccept: 'what-we-accept',
   courierFaq: 'faq',
+  courierPayouts: 'payouts',
 } as const;
 
 export const ROUTES = {

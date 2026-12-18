@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { PASSWORD_MIN_LENGTH, signupFormSchema, type SignupFormValues } from '@/features/auth';
+import { ROUTES } from '@/shared/config/routes';
 import { Button } from '@/shared/ui/button';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Form } from '@/shared/ui/form';
@@ -86,7 +87,8 @@ export function SignupPage() {
         <Checkbox
           label={
             <>
-              I accept the <Link to="/terms">Terms of service</Link> and <Link to="/privacy">Privacy policy</Link>
+              I accept the <Link to={ROUTES.terms}>Terms of service</Link> and{' '}
+              <Link to={ROUTES.privacy}>Privacy policy</Link>
             </>
           }
           required

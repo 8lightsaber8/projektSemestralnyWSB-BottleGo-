@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Link, NavLink } from 'react-router';
 
+import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { buttonClassName } from '@/shared/ui/button';
 import { Container } from '@/shared/ui/container';
@@ -36,10 +37,10 @@ type NavItem = {
 };
 
 const NAV_LINKS: NavItem[] = [
-  { label: 'How it works', to: '/#how-it-works', isAnchor: true },
-  { label: 'What we accept', to: '/#what-we-accept', isAnchor: true },
-  { label: 'Pricing', to: '/pricing', isAnchor: false },
-  { label: 'For couriers', to: '/couriers', isAnchor: false },
+  { label: 'How it works', to: ROUTES.howItWorks, isAnchor: true },
+  { label: 'What we accept', to: ROUTES.whatWeAccept, isAnchor: true },
+  { label: 'Pricing', to: ROUTES.pricing, isAnchor: false },
+  { label: 'For couriers', to: ROUTES.couriers, isAnchor: false },
 ];
 
 export function Header() {
@@ -62,7 +63,7 @@ export function Header() {
         <Container className={styles.topBarInner}>
           <p className={styles.topBarText}>Pickups in Warsaw • Mon-Sat, 8:00-20:00</p>
           <div className={styles.topBarLinks}>
-            <Link to="/help" className={styles.topBarLink}>
+            <Link to={ROUTES.help} className={styles.topBarLink}>
               Help
             </Link>
             <span>PL / EN</span>
@@ -108,10 +109,10 @@ export function Header() {
             </nav>
 
             <div className={styles.actions}>
-              <Link to="/login" className={styles.loginLink} onClick={handleMenuLinkClick}>
+              <Link to={ROUTES.login} className={styles.loginLink} onClick={handleMenuLinkClick}>
                 Log in
               </Link>
-              <Link to="/order" className={buttonClassName({ size: 'sm' })} onClick={handleMenuLinkClick}>
+              <Link to={ROUTES.order} className={buttonClassName({ size: 'sm' })} onClick={handleMenuLinkClick}>
                 Order a pickup
               </Link>
             </div>
