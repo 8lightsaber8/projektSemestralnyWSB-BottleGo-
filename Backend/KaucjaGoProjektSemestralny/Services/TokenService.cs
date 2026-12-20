@@ -16,24 +16,37 @@ public class TokenService : ITokenService
     {
         _jwtOptions = jwtOptions.Value;
     }
-    public string GenerateToken(Guid userId, string email, UserRole role)
+    public (string Token, DateTime ExpiresAt) GenerateToken(
+        Guid userId,
+        string email,
+        UserRole role)
     {
         var claims = new[]
         {
             new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
             new Claim(ClaimTypes.Email, email),
-            new Claim(ClaimTypes.Role, role.ToString()),
+            new Claim(ClaimTypes.Role, role.ToString())
         };
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.SecretKey));
-        var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+        var key = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(_jwtOptions.SecretKey));
+
+        var cred = new SigningCredentials(
+            key,
+            SecurityAlgorithms.HmacSha256);
+
+        var expiresAt = DateTime.UtcNow.AddHours(3);
+
         var token = new JwtSecurityToken(
             issuer: _jwtOptions.Issuer,
-            audience:_jwtOptions.Audience,
+            audience: _jwtOptions.Audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddHours(3),
+            expires: expiresAt,
             signingCredentials: cred
         );
+
         var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
-        return tokenString;
+
+        return (tokenString, expiresAt);
     }
 }

@@ -3,9 +3,9 @@ using KaucjaGoProjektSemestralny.Interfaces;
 using KaucjaGoProjektSemestralny.Entities;
 using KaucjaGoProjektSemestralny.Common.Results;
 using KaucjaGoProjektSemestralny.Dtos.Pickup;
+using KaucjaGoProjektSemestralny.Common.Utilities;
 using KaucjaGoProjektSemestralny.Enums;
 using KaucjaGoProjektSemestralny.Exceptions;
-using KaucjaGoProjektSemestralny.Dtos.OrderItems;
 using KaucjaGoProjektSemestralny.Dtos.Orders;
 
 namespace KaucjaGoProjektSemestralny.Services;
@@ -238,6 +238,13 @@ public class OrderService : IOrderService
             return Result<OrderResponse>.Failure(
                 ResultStatus.InvalidRequest,
                 "Order item ID cannot be empty.");
+        if (request.Items.Values.Any(value => value is null))
+        {
+            return Result<OrderResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Order item data cannot be null."
+            );
+        }
         if (!order.OrderItems.Any())
             return Result<OrderResponse>.Failure(
                 ResultStatus.InvalidRequest,
@@ -256,13 +263,6 @@ public class OrderService : IOrderService
             return Result<OrderResponse>.Failure(
                 ResultStatus.InvalidRequest,
                 "Accepted quantity cannot be negative.");
-        if (request.Items.Values.Any(value => value is null))
-        {
-            return Result<OrderResponse>.Failure(
-                ResultStatus.InvalidRequest,
-                "Order item data cannot be null."
-            );
-        }
         foreach (var item in order.OrderItems)
         {
             var value = request.Items[item.Id];
@@ -440,17 +440,36 @@ public class OrderService : IOrderService
             order.City,
             order.PostalCode,
             order.Notes,
-            order.CourierEarnings,
-            order.DepositAmount,
-            order.PlatformFee,
+
+            order.CourierEarnings.HasValue
+                ? MoneyConverter.ToMinor(order.CourierEarnings.Value)
+                : null,
+
+            order.DepositAmount.HasValue
+                ? MoneyConverter.ToMinor(order.DepositAmount.Value)
+                : null,
+
+            order.PlatformFee.HasValue
+                ? MoneyConverter.ToMinor(order.PlatformFee.Value)
+                : null,
+
             order.CreatedAt,
             order.AssignedAt,
             order.PickedUpAt,
             order.CompletedAt,
+
             order.OrderItems.Select(MapToDto).ToList(),
-            order.PickupFee,
-            order.TariffFee,
-            order.TariffId);
+
+            order.PickupFee.HasValue
+                ? MoneyConverter.ToMinor(order.PickupFee.Value)
+                : null,
+
+            order.TariffFee.HasValue
+                ? MoneyConverter.ToMinor(order.TariffFee.Value)
+                : null,
+
+            order.TariffId
+        );
     }
 
     private static OrderItemResponse MapToDto(OrderItem orderItem)
@@ -459,8 +478,9 @@ public class OrderService : IOrderService
             orderItem.Id,
             orderItem.PackagingType,
             orderItem.Quantity,
-            orderItem.DepositPerUnit,
+            MoneyConverter.ToMinor(orderItem.DepositPerUnit),
             orderItem.AcceptedQuantity,
-            orderItem.RejectedQuantity);
+            orderItem.RejectedQuantity
+        );
     }
 }

@@ -1,6 +1,9 @@
-namespace KaucjaGoProjektSemestralny.Dtos.Users;
+using KaucjaGoProjektSemestralny.Enums;
 
-public class AuthResponse
-{
+namespace KaucjaGoProjektSemestralny.Dtos.Auth;
 
-}
+public record AuthResponse(
+    string Token,
+    DateTime ExpiresAt,
+    UserResponse User
+);

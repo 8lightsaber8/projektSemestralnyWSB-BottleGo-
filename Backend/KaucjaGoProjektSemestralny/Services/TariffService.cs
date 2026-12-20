@@ -1,6 +1,6 @@
-using KaucjaGoProjektSemestralny.Dtos.Orders;
 using KaucjaGoProjektSemestralny.Interfaces;
 using KaucjaGoProjektSemestralny.Entities;
+using KaucjaGoProjektSemestralny.Common.Utilities;
 using KaucjaGoProjektSemestralny.Dtos.Tariffs;
 using KaucjaGoProjektSemestralny.Common.Results;
 
@@ -13,18 +13,21 @@ public class TariffService : ITariffService
     public TariffService(ITariffRepository tariffRepository) =>
         _tariffRepository = tariffRepository;
 
-    public async Task<Result<TariffResponse>> CreateAsync(CreateTariffRequest request)
+    public async Task<Result<TariffResponse>> CreateAsync(
+        CreateTariffRequest request)
     {
         var tariff = new Tariff
         {
             Id = Guid.NewGuid(),
             Name = request.Name,
-            MonthlyFee = request.MonthlyFee,
-            PickupFee = request.PickupFee,
+            MonthlyFee = MoneyConverter.ToMajor(request.MonthlyFeeMinor),
+            PickupFee = MoneyConverter.ToMajor(request.PickupFeeMinor),
             MinimumItems = request.MinimumItems
         };
+
         await _tariffRepository.AddAsync(tariff);
         await _tariffRepository.SaveChangesAsync();
+
         return Result<TariffResponse>.Success(MapToDto(tariff));
     }
 
@@ -49,8 +52,9 @@ public class TariffService : ITariffService
         return new TariffResponse(
             tariff.Id,
             tariff.Name,
-            tariff.MonthlyFee,
-            tariff.PickupFee,
-            tariff.MinimumItems);
+            MoneyConverter.ToMinor(tariff.MonthlyFee),
+            MoneyConverter.ToMinor(tariff.PickupFee),
+            tariff.MinimumItems
+        );
     }
 }

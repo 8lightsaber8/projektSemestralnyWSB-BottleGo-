@@ -10,6 +10,6 @@ public interface IUserService
     Task<Result<UserResponse>> GetByIdAsync(
         Guid id,
         Guid requesterId,
-        UserRole requesterRole);    Task<Result<RegisterResponse>> RegisterAsync(RegisterRequest request);
-    Task<LoginResponse> LoginAsync(LoginRequest request);
+        UserRole requesterRole);    Task<Result<AuthResponse>> RegisterAsync(RegisterRequest request);
+    Task<AuthResponse> LoginAsync(LoginRequest request);
 }

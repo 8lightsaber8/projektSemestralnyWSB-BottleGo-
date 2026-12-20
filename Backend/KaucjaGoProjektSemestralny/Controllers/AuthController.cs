@@ -15,14 +15,16 @@ public class AuthController : ApiControllerBase
     }
 
     [HttpPost("login")]
-    public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request)
+    public async Task<ActionResult<AuthResponse>> Login(
+        [FromBody] LoginRequest request)
     {
-            var result = await _userService.LoginAsync(request);
-            return Ok(result);
+        var result = await _userService.LoginAsync(request);
+        return Ok(result);
     }
 
     [HttpPost("register")]
-    public async Task<ActionResult<RegisterResponse>> Register([FromBody] RegisterRequest request)
+    public async Task<ActionResult<AuthResponse>> Register(
+        [FromBody] RegisterRequest request)
     {
         var result = await _userService.RegisterAsync(request);
 

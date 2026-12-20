@@ -36,7 +36,7 @@ public class UserService : IUserService
         return Result<UserResponse>.Success(MapToDto(user));
     }
 
-    public async Task<LoginResponse> LoginAsync(LoginRequest request)
+    public async Task<AuthResponse> LoginAsync(LoginRequest request)
     {
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
         var user = await _userRepository.GetByEmailAsync(normalizedEmail);
@@ -45,15 +45,29 @@ public class UserService : IUserService
         var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
         if (result == PasswordVerificationResult.Failed)
             throw new InvalidCredentialsException("Invalid email or password");
-        var token = _tokenService.GenerateToken(user.Id, user.Email, user.Role);
-        return new LoginResponse(token, user.Id, user.Email, user.Role);
+        var (token, expiresAt) = _tokenService.GenerateToken(
+            user.Id,
+            user.Email,
+            user.Role);
+
+        return new AuthResponse(
+            token,
+            expiresAt,
+            MapToDto(user));
     }
 
-    public async Task<Result<RegisterResponse>> RegisterAsync(RegisterRequest request)
+    public async Task<Result<AuthResponse>> RegisterAsync(RegisterRequest request)
     {
         var exists = await _userRepository.GetByEmailAsync(request.Email.Trim().ToLowerInvariant());
         if (exists is not null)
-            return Result<RegisterResponse>.Failure(ResultStatus.Conflict, "Email already exists");
+            return Result<AuthResponse>.Failure(ResultStatus.Conflict, "Email already exists");
+        if (request.Role is not (UserRole.Client or UserRole.Courier))
+        {
+            return Result<AuthResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Invalid user role"
+            );
+        }
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -64,11 +78,23 @@ public class UserService : IUserService
             PhoneNumber = request.PhoneNumber,
         };
         var password = _passwordHasher.HashPassword(user, request.Password);
-        user.Role = UserRole.Client;
+        user.Role = request.Role.Value;
         user.PasswordHash = password;
         await _userRepository.AddAsync(user);
         await _userRepository.SaveChangesAsync();
-        return Result<RegisterResponse>.Success(MapToDtoRegisterResponse(user));
+
+        var (token, expiresAt) = _tokenService.GenerateToken(
+            user.Id,
+            user.Email,
+            user.Role);
+
+        return Result<AuthResponse>.Success(
+            new AuthResponse(
+                token,
+                expiresAt,
+                MapToDto(user)
+            )
+        );
     }
 
     private static UserResponse MapToDto(User user)
@@ -83,14 +109,15 @@ public class UserService : IUserService
             user.CreatedAt);
     }
 
-    private static RegisterResponse MapToDtoRegisterResponse(User user)
+    private static UserResponse MapToDtoRegisterResponse(User user)
     {
-        return new RegisterResponse(
+        return new UserResponse(
             user.Id,
             user.Email,
             user.FirstName,
             user.LastName,
             user.PhoneNumber,
-            user.Role);
+            user.Role,
+            user.CreatedAt);
     }
 }

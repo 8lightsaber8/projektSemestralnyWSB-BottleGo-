@@ -7,7 +7,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using KaucjaGoProjektSemestralny.Configuration;
+using KaucjaGoProjektSemestralny.Optionals;
 using KaucjaGoProjektSemestralny.Entities;
+using Newtonsoft.Json.Converters;
 using KaucjaGoProjektSemestralny.Middlewares;
 using Microsoft.AspNetCore.Identity;
 
@@ -63,11 +65,23 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.Configure<JwtOptions>(
     builder.Configuration.GetSection("Jwt"));
+builder.Services.AddControllers().AddNewtonsoftJson(options =>
+{
+    options.SerializerSettings.Converters.Add(
+        new OptionalJsonConverter()
+    );
+
+    options.SerializerSettings.Converters.Add(
+        new StringEnumConverter()
+    );
+});
 var app = builder.Build();
+
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors(FrontendCorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapControllers();
 
 app.Run();
+public partial class Program { }
+
