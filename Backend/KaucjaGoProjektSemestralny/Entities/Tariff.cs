@@ -8,4 +8,5 @@ public class Tariff
     public decimal PickupFee { get; set; }
     public int MinimumItems { get; set; }
     public ICollection<Order> Orders { get; set; } = new List<Order>();
+    public string Code { get; set; } = null!;
 }

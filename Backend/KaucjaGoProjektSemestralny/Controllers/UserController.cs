@@ -25,11 +25,15 @@ public class UserController : ApiControllerBase
                 User.FindFirstValue(ClaimTypes.NameIdentifier),
                 out var userId))
             return Unauthorized();
-        var roleClaim = User.FindFirstValue(ClaimTypes.Role);
-
-        if (!Enum.TryParse<UserRole>(roleClaim, out var userRole)
+        if (!Enum.TryParse<UserRole>(
+                User.FindFirstValue(ClaimTypes.Role),
+                out var userRole)
             || !Enum.IsDefined(userRole))
-            return ForbiddenProblem("Invalid user role");
+        {
+            return ForbiddenProblem(
+                "Invalid user role",
+                "USER_INVALID_ROLE");
+        }
         var result = await _userService.GetByIdAsync(id, userId, userRole);
         return HandleResult(result);
     }

@@ -16,9 +16,11 @@ public class TariffService : ITariffService
     public async Task<Result<TariffResponse>> CreateAsync(
         CreateTariffRequest request)
     {
+        string code = request.Code.Trim().ToUpperInvariant();
         var tariff = new Tariff
         {
             Id = Guid.NewGuid(),
+            Code = code,
             Name = request.Name,
             MonthlyFee = MoneyConverter.ToMajor(request.MonthlyFeeMinor),
             PickupFee = MoneyConverter.ToMajor(request.PickupFeeMinor),
@@ -34,11 +36,15 @@ public class TariffService : ITariffService
     public async Task<Result<TariffResponse>> GetByIdAsync(Guid id)
     {
         if (id == Guid.Empty)
-            return Result<TariffResponse>.Failure(ResultStatus.InvalidRequest, "Invalid id");
-        var tariff = await _tariffRepository.GetByIdAsync(id);
+            return Result<TariffResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Invalid id",
+                "TARIFF_INVALID_ID");        var tariff = await _tariffRepository.GetByIdAsync(id);
         if (tariff == null)
-            return Result<TariffResponse>.Failure(ResultStatus.NotFound, "Tariff not found");
-        return Result<TariffResponse>.Success(MapToDto(tariff));
+            return Result<TariffResponse>.Failure(
+                ResultStatus.NotFound,
+                "Tariff not found",
+                "TARIFF_NOT_FOUND");        return Result<TariffResponse>.Success(MapToDto(tariff));
     }
 
     public async Task<List<TariffResponse>> GetAllTariffsAsync()
@@ -51,6 +57,7 @@ public class TariffService : ITariffService
     {
         return new TariffResponse(
             tariff.Id,
+            tariff.Code,
             tariff.Name,
             MoneyConverter.ToMinor(tariff.MonthlyFee),
             MoneyConverter.ToMinor(tariff.PickupFee),

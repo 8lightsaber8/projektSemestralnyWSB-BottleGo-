@@ -6,46 +6,48 @@ namespace KaucjaGoProjektSemestralny.Controllers;
 [ApiController]
 public abstract class ApiControllerBase : ControllerBase
 {
-    protected ObjectResult NotFoundProblem(string detail)
+    protected ObjectResult NotFoundProblem(string detail, string code)
     {
-        return NotFound(new ProblemDetails
+        return NotFound(new ApiProblemDetails
         {
             Title = "Resource not found",
             Detail = detail,
-            Status = StatusCodes.Status404NotFound
+            Status = StatusCodes.Status404NotFound,
+            Code = code
         });
     }
 
-    protected ObjectResult ConflictProblem(string detail)
+    protected ObjectResult ConflictProblem(string detail, string code)
     {
-        return Conflict(new ProblemDetails
+        return Conflict(new ApiProblemDetails
         {
             Title = "Conflict",
             Detail = detail,
-            Status = StatusCodes.Status409Conflict
+            Status = StatusCodes.Status409Conflict,
+            Code = code
         });
     }
 
-    protected ObjectResult BadRequestProblem(string detail)
+    protected ObjectResult BadRequestProblem(string detail, string code)
     {
-        return BadRequest(new ProblemDetails
+        return BadRequest(new ApiProblemDetails
         {
             Title = "Bad Request",
             Detail = detail,
-            Status = StatusCodes.Status400BadRequest
+            Status = StatusCodes.Status400BadRequest,
+            Code = code
         });
     }
 
-    protected ObjectResult ForbiddenProblem(string detail)
+    protected ObjectResult ForbiddenProblem(string detail, string code)
     {
-        return StatusCode(
-            StatusCodes.Status403Forbidden,
-            new ProblemDetails
-            {
-                Title = "Forbidden",
-                Detail = detail,
-                Status = StatusCodes.Status403Forbidden
-            });
+        return StatusCode(StatusCodes.Status403Forbidden, new ApiProblemDetails
+        {
+            Title = "Forbidden",
+            Detail = detail,
+            Status = StatusCodes.Status403Forbidden,
+            Code = code
+        });
     }
 
     protected ActionResult<T> HandleResult<T>(Result<T> result)
@@ -56,21 +58,20 @@ public abstract class ApiControllerBase : ControllerBase
         return result.Status switch
         {
             ResultStatus.NotFound =>
-                NotFoundProblem(result.Error!),
+                NotFoundProblem(result.Error!, result.Code!),
 
             ResultStatus.Forbidden =>
-                ForbiddenProblem(result.Error!),
+                ForbiddenProblem(result.Error!, result.Code!),
 
             ResultStatus.Conflict =>
-                ConflictProblem(result.Error!),
+                ConflictProblem(result.Error!, result.Code!),
 
             ResultStatus.InvalidRequest =>
-                BadRequestProblem(result.Error!),
+                BadRequestProblem(result.Error!, result.Code!),
 
             _ => Problem(
                 statusCode: StatusCodes.Status500InternalServerError,
                 title: "Internal Server Error")
         };
     }
-
 }

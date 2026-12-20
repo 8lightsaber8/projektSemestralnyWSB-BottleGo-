@@ -3,6 +3,8 @@ using KaucjaGoProjektSemestralny.Data;
 using KaucjaGoProjektSemestralny.Services;
 using KaucjaGoProjektSemestralny.Interfaces;
 using KaucjaGoProjektSemestralny.Repositories;
+using KaucjaGoProjektSemestralny.Common.Results;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -29,7 +31,6 @@ if (string.IsNullOrWhiteSpace(jwtOptions.SecretKey) ||
 {
     throw new InvalidOperationException("JWT SecretKey must contain at least 32 bytes.");
 }
-builder.Services.AddControllers();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(FrontendCorsPolicy, policy =>
@@ -65,23 +66,51 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.Configure<JwtOptions>(
     builder.Configuration.GetSection("Jwt"));
-builder.Services.AddControllers().AddNewtonsoftJson(options =>
-{
-    options.SerializerSettings.Converters.Add(
-        new OptionalJsonConverter()
-    );
+builder.Services
+    .AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var errors = context.ModelState
+                .Where(x => x.Value?.Errors.Count > 0)
+                .ToDictionary(
+                    x => x.Key,
+                    x => x.Value!.Errors
+                        .Select(error => error.ErrorMessage)
+                        .ToArray()
+                );
 
-    options.SerializerSettings.Converters.Add(
-        new StringEnumConverter()
-    );
-});
+            var problem = new ApiProblemDetails
+            {
+                Title = "Validation failed",
+                Status = StatusCodes.Status400BadRequest,
+                Code = "VALIDATION_ERROR",
+                Detail = "One or more validation errors occurred.",
+                Instance = context.HttpContext.Request.Path,
+                Errors = errors
+            };
+
+            return new BadRequestObjectResult(problem);
+        };
+    })
+    .AddNewtonsoftJson(options =>
+    {
+        options.SerializerSettings.Converters.Add(
+            new OptionalJsonConverter()
+        );
+
+        options.SerializerSettings.Converters.Add(
+            new StringEnumConverter()
+        );
+    });
 var app = builder.Build();
 
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors(FrontendCorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
-
+app.MapControllers();
 app.Run();
 public partial class Program { }
 

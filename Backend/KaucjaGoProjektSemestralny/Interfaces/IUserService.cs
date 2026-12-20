@@ -12,4 +12,5 @@ public interface IUserService
         Guid requesterId,
         UserRole requesterRole);    Task<Result<AuthResponse>> RegisterAsync(RegisterRequest request);
     Task<AuthResponse> LoginAsync(LoginRequest request);
+
 }

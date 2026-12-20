@@ -42,6 +42,9 @@ public class AppDbContext : DbContext
             .WithMany(t => t.Orders)
             .HasForeignKey(o => o.TariffId)
             .IsRequired();
+        modelBuilder.Entity<Tariff>()
+            .HasIndex(t => t.Code)
+            .IsUnique();
         base.OnModelCreating(modelBuilder);
     }
 }

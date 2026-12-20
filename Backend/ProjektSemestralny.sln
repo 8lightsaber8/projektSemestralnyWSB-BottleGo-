@@ -4,7 +4,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KaucjaGoProjektSemestralny"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KaucjaGoProjektSemestralny.UnitTests", "KaucjaGoProjektSemestralny.UnitTests\KaucjaGoProjektSemestralny.UnitTests.csproj", "{50F904C0-9CE5-4B96-8A1A-FB9C37926729}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KaucjaGoProjektalny.IntegrationTests", "KaucjaGoProjektalny.IntegrationTests\KaucjaGoProjektalny.IntegrationTests.csproj", "{A002AB85-E36E-4269-9D7C-4F84236918CF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KaucjaGoProjektSemestralny.IntegrationTests", "KaucjaGoProjektSemestralny.IntegrationTests\KaucjaGoProjektSemestralny.IntegrationTests.csproj", "{C2207B2E-168C-4BD1-97E2-7FBB9CA57F82}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -20,9 +20,9 @@ Global
 		{50F904C0-9CE5-4B96-8A1A-FB9C37926729}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{50F904C0-9CE5-4B96-8A1A-FB9C37926729}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{50F904C0-9CE5-4B96-8A1A-FB9C37926729}.Release|Any CPU.Build.0 = Release|Any CPU
-		{A002AB85-E36E-4269-9D7C-4F84236918CF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{A002AB85-E36E-4269-9D7C-4F84236918CF}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{A002AB85-E36E-4269-9D7C-4F84236918CF}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{A002AB85-E36E-4269-9D7C-4F84236918CF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C2207B2E-168C-4BD1-97E2-7FBB9CA57F82}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C2207B2E-168C-4BD1-97E2-7FBB9CA57F82}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C2207B2E-168C-4BD1-97E2-7FBB9CA57F82}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C2207B2E-168C-4BD1-97E2-7FBB9CA57F82}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

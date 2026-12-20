@@ -61,6 +61,9 @@ namespace KaucjaGoProjektSemestralny.Migrations
                     b.Property<DateTime?>("AssignedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("City")
                         .IsRequired()
                         .HasColumnType("text");
@@ -160,6 +163,10 @@ namespace KaucjaGoProjektSemestralny.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<int>("MinimumItems")
                         .HasColumnType("integer");
 
@@ -174,6 +181,9 @@ namespace KaucjaGoProjektSemestralny.Migrations
                         .HasColumnType("numeric");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
 
                     b.ToTable("Tariffs");
                 });

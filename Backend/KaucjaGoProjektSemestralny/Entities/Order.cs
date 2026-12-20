@@ -15,6 +15,7 @@ public class Order
     public DateTime CreatedAt { get; set; }
     public DateTime? AssignedAt { get; set; }
     public DateTime? PickedUpAt { get; set; }
+    public DateTime? CancelledAt { get; set; }
     public decimal? DepositAmount { get; set; }
     public decimal? CourierEarnings { get; set; }
     public decimal? PlatformFee { get; set; }

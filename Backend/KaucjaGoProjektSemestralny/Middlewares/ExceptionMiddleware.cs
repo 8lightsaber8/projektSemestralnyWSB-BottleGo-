@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using KaucjaGoProjektSemestralny.Exceptions;
-using KaucjaGoProjektSemestralny.Attributes;
+using KaucjaGoProjektSemestralny.Common.Results;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KaucjaGoProjektSemestralny.Middlewares;
@@ -27,56 +27,68 @@ public class ExceptionMiddleware
         catch (Exception ex)
         {
             if (context.Response.HasStarted)
-            {
                 throw;
-            }
 
-            _logger.LogError(ex, "An unhandled exception occurred.");
-            var statusCode = StatusCodes.Status500InternalServerError;
-            switch (ex)
-            {
-                case NotFoundException:
-                    statusCode = StatusCodes.Status404NotFound;
-                    break;
-                case CourierRoleException:
-                    statusCode = StatusCodes.Status403Forbidden;
-                    break;
-                case EmailAlreadyExistsException:
-                    statusCode = StatusCodes.Status409Conflict;
-                    break;
-                case ForbiddenException:
-                    statusCode = StatusCodes.Status403Forbidden;
-                    break;
-                case WrongCourierException:
-                    statusCode = StatusCodes.Status403Forbidden;
-                    break;
-                case InvalidCredentialsException:
-                    statusCode = StatusCodes.Status401Unauthorized;
-                    break;
-                case OrderConflictException:
-                    statusCode = StatusCodes.Status409Conflict;
-                    break;
-                case ArgumentException:
-                    statusCode = StatusCodes.Status400BadRequest;
-                    break;
-                case ValidationException:
-                    statusCode = StatusCodes.Status400BadRequest;
-                    break;
-                default:
-                    statusCode = StatusCodes.Status500InternalServerError;
-                    break;
-            }
+            _logger.LogError(
+                ex,
+                "An unhandled exception occurred.");
 
-            context.Response.StatusCode = statusCode;
-            var problem = new ProblemDetails
+            var (statusCode, code, title) = ex switch
             {
-                Title = "Request error",
+                NotFoundException =>
+                    (StatusCodes.Status404NotFound,
+                        "RESOURCE_NOT_FOUND", "Resource not found"),
+
+                CourierRoleException =>
+                    (StatusCodes.Status403Forbidden,
+                        "COURIER_ROLE_FORBIDDEN", "Forbidden"),
+
+                EmailAlreadyExistsException =>
+                    (StatusCodes.Status409Conflict,
+                        "USER_EMAIL_ALREADY_EXISTS", "Conflict"),
+
+                ForbiddenException =>
+                    (StatusCodes.Status403Forbidden,
+                        "ACCESS_FORBIDDEN", "Forbidden"),
+
+                WrongCourierException =>
+                    (StatusCodes.Status403Forbidden,
+                        "ORDER_WRONG_COURIER", "Forbidden"),
+
+                InvalidCredentialsException =>
+                    (StatusCodes.Status401Unauthorized,
+                        "INVALID_CREDENTIALS", "Unauthorized"),
+
+                OrderConflictException =>
+                    (StatusCodes.Status409Conflict,
+                        "ORDER_CONFLICT", "Conflict"),
+
+                ValidationException =>
+                    (StatusCodes.Status400BadRequest,
+                        "VALIDATION_ERROR", "Validation failed"),
+
+                ArgumentException =>
+                    (StatusCodes.Status400BadRequest,
+                        "INVALID_ARGUMENT", "Bad request"),
+
+                _ =>
+                    (StatusCodes.Status500InternalServerError,
+                        "INTERNAL_SERVER_ERROR", "Internal Server Error")
+            };
+
+            var problem = new ApiProblemDetails
+            {
+                Title = title,
                 Status = statusCode,
+                Code = code,
                 Detail = statusCode == StatusCodes.Status500InternalServerError
                     ? "An unexpected error occurred."
                     : ex.Message,
                 Instance = context.Request.Path
             };
+
+            context.Response.StatusCode = statusCode;
+
             await context.Response.WriteAsJsonAsync(problem);
         }
     }

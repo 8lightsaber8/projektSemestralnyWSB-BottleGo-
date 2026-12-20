@@ -6,9 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KaucjaGoProjektSemestralny.Controllers;
 
-[Authorize]
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/tariffs")]
 public class TariffController : ApiControllerBase
 {
     private readonly ITariffService _tariffService;
@@ -26,14 +25,14 @@ public class TariffController : ApiControllerBase
 
         return CreatedAtRoute("GetTariffById", new { id = result.Value!.Id }, result.Value);
     }
-
-    [HttpGet("{id:guid}"), ActionName("GetTariffById")]
+    [AllowAnonymous]
+    [HttpGet("{id:guid}", Name = "GetTariffById")]
     public async Task<ActionResult<TariffResponse>> GetAsync(Guid id)
     {
         var result = await _tariffService.GetByIdAsync(id);
         return HandleResult(result);
     }
-
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<List<TariffResponse>>> GetAllAsync()
     {

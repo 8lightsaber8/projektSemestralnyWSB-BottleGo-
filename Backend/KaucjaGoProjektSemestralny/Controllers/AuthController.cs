@@ -1,6 +1,11 @@
 using KaucjaGoProjektSemestralny.Dtos.Auth;
 using KaucjaGoProjektSemestralny.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using KaucjaGoProjektSemestralny.Dtos;
+using KaucjaGoProjektSemestralny.Enums;
+using Microsoft.AspNetCore.Authorization;
+
 namespace KaucjaGoProjektSemestralny.Controllers;
 
 [ApiController]
@@ -32,5 +37,31 @@ public class AuthController : ApiControllerBase
             return HandleResult(result);
 
         return StatusCode(StatusCodes.Status201Created, result.Value);
+    }
+    [HttpGet("me")]
+    [Authorize]
+    public async Task<ActionResult<UserResponse>> GetMeAsync()
+    {
+        if (!Guid.TryParse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier),
+                out var userId))
+            return Unauthorized();
+
+        if (!Enum.TryParse<UserRole>(
+                User.FindFirstValue(ClaimTypes.Role),
+                out var userRole)
+            || !Enum.IsDefined(userRole))
+        {
+            return ForbiddenProblem(
+                "Invalid user role",
+                "USER_INVALID_ROLE");
+        }
+
+        var result = await _userService.GetByIdAsync(
+            userId,
+            userId,
+            userRole);
+
+        return HandleResult(result);
     }
 }

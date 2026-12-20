@@ -15,36 +15,75 @@ public class UserService : IUserService
     private readonly IPasswordHasher<User> _passwordHasher;
     private readonly ITokenService _tokenService;
 
-    public UserService(IUserRepository userRepository, IPasswordHasher<User> passwordHasher, ITokenService tokenService)
+    public UserService(
+        IUserRepository userRepository,
+        IPasswordHasher<User> passwordHasher,
+        ITokenService tokenService)
     {
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
         _tokenService = tokenService;
     }
 
-    public async Task<Result<UserResponse>> GetByIdAsync(Guid id,Guid requesterId, UserRole requesterRole)
+    public async Task<Result<UserResponse>> GetByIdAsync(
+        Guid id,
+        Guid requesterId,
+        UserRole requesterRole)
     {
         if (id == Guid.Empty)
-            return Result<UserResponse>.Failure(ResultStatus.InvalidRequest, "Invalid id");
+        {
+            return Result<UserResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Invalid user id.",
+                "USER_INVALID_ID");
+        }
+
         if (requesterId == Guid.Empty)
-            return Result<UserResponse>.Failure(ResultStatus.InvalidRequest, "Invalid id from request");
+        {
+            return Result<UserResponse>.Failure(
+                ResultStatus.InvalidRequest,
+                "Invalid requester id.",
+                "USER_INVALID_REQUESTER_ID");
+        }
+
         var user = await _userRepository.GetByIdAsync(id);
+
         if (user is null)
-            return Result<UserResponse>.Failure(ResultStatus.NotFound, "User not found");
+        {
+            return Result<UserResponse>.Failure(
+                ResultStatus.NotFound,
+                "User not found.",
+                "USER_NOT_FOUND");
+        }
+
         if (requesterRole != UserRole.Admin && requesterId != id)
-            return Result<UserResponse>.Failure(ResultStatus.Forbidden, "Forbidden");
+        {
+            return Result<UserResponse>.Failure(
+                ResultStatus.Forbidden,
+                "You cannot access another user's data.",
+                "USER_ACCESS_FORBIDDEN");
+        }
+
         return Result<UserResponse>.Success(MapToDto(user));
     }
 
     public async Task<AuthResponse> LoginAsync(LoginRequest request)
     {
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
+
         var user = await _userRepository.GetByEmailAsync(normalizedEmail);
+
         if (user is null)
-            throw new InvalidCredentialsException("Invalid email or password");
-        var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
-        if (result == PasswordVerificationResult.Failed)
-            throw new InvalidCredentialsException("Invalid email or password");
+            throw new InvalidCredentialsException("Invalid email or password.");
+
+        var verificationResult = _passwordHasher.VerifyHashedPassword(
+            user,
+            user.PasswordHash,
+            request.Password);
+
+        if (verificationResult == PasswordVerificationResult.Failed)
+            throw new InvalidCredentialsException("Invalid email or password.");
+
         var (token, expiresAt) = _tokenService.GenerateToken(
             user.Id,
             user.Email,
@@ -58,28 +97,41 @@ public class UserService : IUserService
 
     public async Task<Result<AuthResponse>> RegisterAsync(RegisterRequest request)
     {
-        var exists = await _userRepository.GetByEmailAsync(request.Email.Trim().ToLowerInvariant());
-        if (exists is not null)
-            return Result<AuthResponse>.Failure(ResultStatus.Conflict, "Email already exists");
+        var normalizedEmail = request.Email.Trim().ToLowerInvariant();
+
+        var existingUser = await _userRepository.GetByEmailAsync(normalizedEmail);
+
+        if (existingUser is not null)
+        {
+            return Result<AuthResponse>.Failure(
+                ResultStatus.Conflict,
+                "Email already exists.",
+                "USER_EMAIL_ALREADY_EXISTS");
+        }
+
         if (request.Role is not (UserRole.Client or UserRole.Courier))
         {
             return Result<AuthResponse>.Failure(
                 ResultStatus.InvalidRequest,
-                "Invalid user role"
-            );
+                "Invalid user role.",
+                "USER_INVALID_ROLE");
         }
+
         var user = new User
         {
             Id = Guid.NewGuid(),
             CreatedAt = DateTime.UtcNow,
             FirstName = request.FirstName,
             LastName = request.LastName,
-            Email = request.Email.Trim().ToLowerInvariant(),
+            Email = normalizedEmail,
             PhoneNumber = request.PhoneNumber,
+            Role = request.Role.Value
         };
-        var password = _passwordHasher.HashPassword(user, request.Password);
-        user.Role = request.Role.Value;
-        user.PasswordHash = password;
+
+        user.PasswordHash = _passwordHasher.HashPassword(
+            user,
+            request.Password);
+
         await _userRepository.AddAsync(user);
         await _userRepository.SaveChangesAsync();
 
@@ -88,28 +140,15 @@ public class UserService : IUserService
             user.Email,
             user.Role);
 
-        return Result<AuthResponse>.Success(
-            new AuthResponse(
-                token,
-                expiresAt,
-                MapToDto(user)
-            )
-        );
+        var response = new AuthResponse(
+            token,
+            expiresAt,
+            MapToDto(user));
+
+        return Result<AuthResponse>.Success(response);
     }
 
     private static UserResponse MapToDto(User user)
-    {
-        return new UserResponse(
-            user.Id,
-            user.Email,
-            user.FirstName,
-            user.LastName,
-            user.PhoneNumber,
-            user.Role,
-            user.CreatedAt);
-    }
-
-    private static UserResponse MapToDtoRegisterResponse(User user)
     {
         return new UserResponse(
             user.Id,

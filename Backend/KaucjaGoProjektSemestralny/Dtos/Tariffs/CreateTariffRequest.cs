@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations;
 namespace KaucjaGoProjektSemestralny.Dtos.Tariffs;
 
 public record CreateTariffRequest(
+    [Required, MaxLength(50)]
+    string Code,
+
     [Required, MaxLength(100)]
     string Name,
 
