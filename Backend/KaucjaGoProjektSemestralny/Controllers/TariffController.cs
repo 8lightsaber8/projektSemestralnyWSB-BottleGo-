@@ -15,7 +15,7 @@ public class TariffController : ApiControllerBase
     public TariffController(ITariffService tariffService) =>
         _tariffService = tariffService;
 
-    [Authorize(Roles = $"{nameof(UserRole.Admin)}")]
+    [Authorize(Roles = nameof(UserRole.Admin))]
     [HttpPost]
     public async Task<ActionResult<TariffResponse>> CreateAsync([FromBody] CreateTariffRequest request)
     {
@@ -36,7 +36,7 @@ public class TariffController : ApiControllerBase
     [HttpGet]
     public async Task<ActionResult<List<TariffResponse>>> GetAllAsync()
     {
-        var dto = await _tariffService.GetAllTariffsAsync();
-        return Ok(dto);
+        var result = await _tariffService.GetAllTariffsAsync();
+        return Ok(result);
     }
 }

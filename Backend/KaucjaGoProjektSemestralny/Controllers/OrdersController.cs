@@ -21,10 +21,10 @@ public class OrdersController : ApiControllerBase
     public async Task<ActionResult<OrderResponse>> CreateAsync(
         [FromBody] CreateOrderRequest request)
     {
-        var clientId = Guid.Parse(
-            User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            return Unauthorized();
 
-        var result = await _orderService.CreateAsync(request, clientId);
+        var result = await _orderService.CreateAsync(request, userId);
 
         if (!result.IsSuccess)
             return HandleResult(result);
@@ -42,16 +42,14 @@ public class OrdersController : ApiControllerBase
         var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         if (!Guid.TryParse(userIdClaim, out var userId))
-            return BadRequestProblem(
-                "Invalid user ID",
-                "USER_INVALID_REQUESTER_ID");
+            return Unauthorized();
+
         if (!Enum.TryParse<UserRole>(
-                                                             User.FindFirstValue(ClaimTypes.Role),
-                                                             out var userRole))
-        {
+                User.FindFirstValue(ClaimTypes.Role),
+                out var userRole) || !Enum.IsDefined(userRole))
             return ForbiddenProblem(
                 "Invalid user role",
-                "USER_INVALID_ROLE");        }
+                "USER_INVALID_ROLE");
 
         var result = await _orderService.GetAllOrdersAsync(userId, userRole);
         return Ok(result);
@@ -61,14 +59,15 @@ public class OrdersController : ApiControllerBase
     [HttpGet("{id:guid}", Name = "GetOrderById")]
     public async Task<ActionResult<OrderResponse>> GetAsync(Guid id)
     {
-        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            return Unauthorized();
+
         if (!Enum.TryParse<UserRole>(
                 User.FindFirstValue(ClaimTypes.Role),
-                out var userRole))
-        {
+                out var userRole) || !Enum.IsDefined(userRole))
             return ForbiddenProblem(
                 "Invalid user role",
-                "USER_INVALID_ROLE");        }
+                "USER_INVALID_ROLE");
 
         var result = await _orderService.GetByIdAsync(id, userId, userRole);
         return HandleResult(result);
@@ -79,9 +78,7 @@ public class OrdersController : ApiControllerBase
     public async Task<ActionResult<OrderResponse>> TakeOrderAsync(Guid orderId)
     {
         if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var courierId))
-            return BadRequestProblem(
-                "Invalid user ID",
-                "USER_INVALID_REQUESTER_ID");
+            return Unauthorized();
         var result = await _orderService.TakeOrderAsync(orderId, courierId);
 
         return HandleResult(result);
@@ -94,9 +91,7 @@ public class OrdersController : ApiControllerBase
         if (!Guid.TryParse(
                 User.FindFirstValue(ClaimTypes.NameIdentifier),
                 out var courierId))
-        {
             return Unauthorized();
-        }
 
         var result = await _orderService.PickupOrderAsync(
             orderId,
@@ -114,10 +109,7 @@ public class OrdersController : ApiControllerBase
         if (!Guid.TryParse(
                 User.FindFirstValue(ClaimTypes.NameIdentifier),
                 out var courierId))
-        {
             return Unauthorized();
-        }
-
         var result = await _orderService.CompleteOrderAsync(
             orderId,
             courierId,
@@ -145,11 +137,10 @@ public class OrdersController : ApiControllerBase
 
         if (!Enum.TryParse<UserRole>(
                 User.FindFirstValue(ClaimTypes.Role),
-                out var userRole))
-        {
+                out var userRole) || !Enum.IsDefined(userRole))
             return ForbiddenProblem(
                 "Invalid user role",
-                "USER_INVALID_ROLE");        }
+                "USER_INVALID_ROLE");
 
         var result = await _orderService.CancelOrderAsync(
             orderId,
