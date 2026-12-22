@@ -67,14 +67,14 @@ public class UserService : IUserService
         return Result<UserResponse>.Success(MapToDto(user));
     }
 
-    public async Task<AuthResponse> LoginAsync(LoginRequest request)
+    public async Task<Result<AuthResponse>> LoginAsync(LoginRequest request)
     {
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
 
         var user = await _userRepository.GetByEmailAsync(normalizedEmail);
 
         if (user is null)
-            throw new InvalidCredentialsException("Invalid email or password.");
+            return Result<AuthResponse>.Failure(ResultStatus.InvalidRequest, "Invalid email or password.", "INVALID_CREDENTIALS");
 
         var verificationResult = _passwordHasher.VerifyHashedPassword(
             user,
@@ -82,17 +82,18 @@ public class UserService : IUserService
             request.Password);
 
         if (verificationResult == PasswordVerificationResult.Failed)
-            throw new InvalidCredentialsException("Invalid email or password.");
+            return Result<AuthResponse>.Failure(ResultStatus.InvalidRequest, "Invalid credentials.", "INVALID_CREDENTIALS");
 
         var (token, expiresAt) = _tokenService.GenerateToken(
             user.Id,
             user.Email,
             user.Role);
 
-        return new AuthResponse(
+        var response = new AuthResponse(
             token,
             expiresAt,
             MapToDto(user));
+        return Result<AuthResponse>.Success(response);
     }
 
     public async Task<Result<AuthResponse>> RegisterAsync(RegisterRequest request)

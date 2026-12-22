@@ -24,7 +24,11 @@ public class AuthController : ApiControllerBase
         [FromBody] LoginRequest request)
     {
         var result = await _userService.LoginAsync(request);
-        return Ok(result);
+
+        if (!result.IsSuccess)
+            return HandleResult(result);
+
+        return Ok(result.Value);
     }
 
     [HttpPost("register")]
