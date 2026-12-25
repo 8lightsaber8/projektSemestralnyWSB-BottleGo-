@@ -21,11 +21,26 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddProblemDetails();
+
 var jwtOptions = builder.Configuration
                      .GetSection("Jwt")
                      .Get<JwtOptions>()
                  ?? throw new InvalidOperationException("JWT configuration is missing.");
+var configurationRoot = (IConfigurationRoot)builder.Configuration;
 
+foreach (var provider in configurationRoot.Providers)
+{
+    if (provider.TryGet("Jwt:SecretKey", out var value))
+    {
+        Console.WriteLine(
+            $"JWT provider: {provider.GetType().Name}, " +
+            $"SecretKey length: {Encoding.UTF8.GetByteCount(value ?? "")}");
+    }
+}
+
+Console.WriteLine(
+    $"Final JWT SecretKey length: " +
+    $"{Encoding.UTF8.GetByteCount(jwtOptions.SecretKey)}");
 if (string.IsNullOrWhiteSpace(jwtOptions.SecretKey) ||
     Encoding.UTF8.GetByteCount(jwtOptions.SecretKey) < 32)
 {

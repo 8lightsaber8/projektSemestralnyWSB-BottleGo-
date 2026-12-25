@@ -35,7 +35,17 @@ public class OrderService : IOrderService
                 ResultStatus.InvalidRequest,
                 "ClientId is empty",
                 "CLIENT_INVALID_ID");
-
+        var user =await _userRepository.GetByIdAsync(clientId);
+        if (user is null)
+            return Result<OrderResponse>.Failure(
+                ResultStatus.NotFound,
+                "User not found",
+                "USER_NOT_FOUND");
+        if (user.Role != UserRole.Client)
+            return Result<OrderResponse>.Failure(
+                ResultStatus.Forbidden,
+                "Only clients can create orders.",
+                "CLIENT_ROLE_REQUIRED");
         if (request.Items is null || request.Items.Count == 0)
             return Result<OrderResponse>.Failure(
                 ResultStatus.InvalidRequest,
@@ -431,7 +441,6 @@ public class OrderService : IOrderService
 
         var ledgerObject1 = new LedgerEntry
         {
-            Id = Guid.NewGuid(),
             OrderId = order.Id,
             UserId = order.ClientId,
             Amount = order.DepositAmount!.Value,
@@ -441,7 +450,6 @@ public class OrderService : IOrderService
 
         var ledgerObject2 = new LedgerEntry
         {
-            Id = Guid.NewGuid(),
             OrderId = order.Id,
             UserId = courierId,
             Amount = courierEarnings,
@@ -451,7 +459,6 @@ public class OrderService : IOrderService
 
         var ledgerObject3 = new LedgerEntry
         {
-            Id = Guid.NewGuid(),
             OrderId = order.Id,
             UserId = order.ClientId,
             Amount = -pickupFee,
@@ -461,7 +468,6 @@ public class OrderService : IOrderService
 
         var ledgerObject4 = new LedgerEntry
         {
-            Id = Guid.NewGuid(),
             OrderId = order.Id,
             UserId = courierId,
             Amount = -total,
@@ -471,7 +477,6 @@ public class OrderService : IOrderService
 
         var ledgerObject5 = new LedgerEntry
         {
-            Id = Guid.NewGuid(),
             OrderId = order.Id,
             UserId = null,
             Amount = platformFee,

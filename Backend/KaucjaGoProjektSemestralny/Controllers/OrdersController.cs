@@ -16,7 +16,7 @@ public class OrdersController : ApiControllerBase
     public OrdersController(IOrderService orderService) =>
         _orderService = orderService;
 
-    [Authorize(Roles = nameof(UserRole.Client))]
+    [Authorize]
     [HttpPost]
     public async Task<ActionResult<OrderResponse>> CreateAsync(
         [FromBody] CreateOrderRequest request)

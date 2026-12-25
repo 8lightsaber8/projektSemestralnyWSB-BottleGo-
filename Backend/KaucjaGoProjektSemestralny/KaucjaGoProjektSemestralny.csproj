@@ -18,6 +18,7 @@
       <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.0" />
       <PackageReference Include="Newtonsoft.Json" Version="14.0.1-beta2" />
       <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+      <PackageReference Include="Respawn" Version="7.0.0" />
     </ItemGroup>
 
 </Project>

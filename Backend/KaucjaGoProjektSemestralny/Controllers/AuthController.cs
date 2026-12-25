@@ -65,7 +65,10 @@ public class AuthController : ApiControllerBase
             userId,
             userId,
             userRole);
-
+        foreach (var claim in User.Claims)
+        {
+            Console.WriteLine($"{claim.Type}: {claim.Value}");
+        }
         return HandleResult(result);
     }
 }

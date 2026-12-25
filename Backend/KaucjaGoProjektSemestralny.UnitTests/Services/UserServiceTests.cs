@@ -202,7 +202,6 @@ public class UserServiceTests
         Assert.Equal(UserRole.Client, result.Value.User.Role);
         Assert.False(string.IsNullOrWhiteSpace(result.Value.Token));
         Assert.True(result.Value.ExpiresAt > DateTime.UtcNow);
-        _repositoryMock.Verify(x => x.AddAsync(It.IsAny<User>()), Times.Once);
         _repositoryMock.Verify(
             x => x.AddAsync(It.IsAny<User>()),
             Times.Once);
@@ -266,7 +265,7 @@ public class UserServiceTests
     {
         User? savedUser = null;
         _repositoryMock
-            .Setup(x => x.GetByEmailAsync("test@gmail.com"))
+            .Setup(x => x.GetByEmailAsync("user@gmail.com"))
             .ReturnsAsync((User?)null);
         _repositoryMock
             .Setup(x => x.AddAsync(It.IsAny<User>()))
@@ -284,6 +283,9 @@ public class UserServiceTests
         Assert.NotNull(savedUser);
         Assert.Equal(UserRole.Courier, savedUser.Role);
         _repositoryMock.Verify(x => x.AddAsync(It.IsAny<User>()), Times.Once);
+        _repositoryMock.Verify(
+            x => x.GetByEmailAsync("user@gmail.com"),
+            Times.Once);
     }
 
     [Fact]
@@ -318,13 +320,17 @@ public class UserServiceTests
             .Returns((User u, string hash, string password) =>
                 hasher.VerifyHashedPassword(u, hash, password));
         var result = await _userService.LoginAsync(request);
-        Assert.False(string.IsNullOrWhiteSpace(result.Token));
-        Assert.Equal("test-token", result.Token);
-        Assert.Equal(expiresAt, result.ExpiresAt);
+        Assert.True(result.IsSuccess);
+        Assert.Equal(ResultStatus.Success, result.Status);
+        Assert.NotNull(result.Value);
 
-        Assert.Equal(user.Id, result.User.Id);
-        Assert.Equal(user.Email, result.User.Email);
-        Assert.Equal(user.Role, result.User.Role);
+        Assert.False(string.IsNullOrWhiteSpace(result.Value.Token));
+        Assert.Equal("test-token", result.Value.Token);
+        Assert.Equal(expiresAt, result.Value.ExpiresAt);
+
+        Assert.Equal(user.Id, result.Value.User.Id);
+        Assert.Equal(user.Email, result.Value.User.Email);
+        Assert.Equal(user.Role, result.Value.User.Role);
         _tokenServiceMock.Verify(
             x => x.GenerateToken(user.Id, user.Email, user.Role),
             Times.Once);
@@ -340,7 +346,7 @@ public class UserServiceTests
     }
 
     [Fact]
-    public async Task LoginAsync_WhenEmailDoesNotExist_ThrowsInvalidCredentialsException()
+    public async Task LoginAsync_WhenEmailDoesNotExist_ReturnsInvalidRequest()
     {
         var request = new LoginRequest("test@gmail.com", "somePassword123");
 
@@ -348,7 +354,11 @@ public class UserServiceTests
             .Setup(x => x.GetByEmailAsync(request.Email))
             .ReturnsAsync((User?)null);
 
-        await Assert.ThrowsAsync<InvalidCredentialsException>(() => _userService.LoginAsync(request));
+        var result = await _userService.LoginAsync(request);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ResultStatus.InvalidRequest, result.Status);
+        Assert.Equal("INVALID_CREDENTIALS", result.Code);
 
         _passwordHasherMock.Verify(
             x => x.VerifyHashedPassword(
@@ -366,9 +376,10 @@ public class UserServiceTests
     }
 
     [Fact]
-    public async Task LoginAsync_WhenPasswordIsIncorrect_ThrowsInvalidCredentialsException()
+    public async Task LoginAsync_WhenPasswordIsIncorrect_ReturnsInvalidRequest()
     {
         var request = new LoginRequest("test@gmail.com", "somePassword123");
+
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -380,13 +391,19 @@ public class UserServiceTests
         _repositoryMock
             .Setup(x => x.GetByEmailAsync(request.Email))
             .ReturnsAsync(user);
+
         _passwordHasherMock
             .Setup(x => x.VerifyHashedPassword(
                 It.IsAny<User>(),
                 It.IsAny<string>(),
                 It.IsAny<string>()))
             .Returns(PasswordVerificationResult.Failed);
-        await Assert.ThrowsAsync<InvalidCredentialsException>(() => _userService.LoginAsync(request));
+
+        var result = await _userService.LoginAsync(request);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ResultStatus.InvalidRequest, result.Status);
+        Assert.Equal("INVALID_CREDENTIALS", result.Code);
 
         _passwordHasherMock.Verify(
             x => x.VerifyHashedPassword(
@@ -425,5 +442,228 @@ public class UserServiceTests
         _tokenServiceMock.Verify(
             x => x.GenerateToken(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<UserRole>()),
             Times.Never);
+    }
+    [Fact]
+    public async Task LoginAsync_NormalizesEmail()
+    {
+        var request = new LoginRequest(
+            "  User@Gmail.com  ",
+            "somePassword123");
+
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "user@gmail.com",
+            Role = UserRole.Client,
+            PasswordHash = "some-hash"
+        };
+
+        _repositoryMock
+            .Setup(x => x.GetByEmailAsync("user@gmail.com"))
+            .ReturnsAsync(user);
+
+        _passwordHasherMock
+            .Setup(x => x.VerifyHashedPassword(
+                user,
+                user.PasswordHash,
+                request.Password))
+            .Returns(PasswordVerificationResult.Success);
+
+        _tokenServiceMock
+            .Setup(x => x.GenerateToken(
+                user.Id,
+                user.Email,
+                user.Role))
+            .Returns(("test-token", DateTime.UtcNow.AddHours(3)));
+
+        var result = await _userService.LoginAsync(request);
+        Assert.True(result.IsSuccess);
+        Assert.Equal("test-token", result.Value.Token);
+
+        _repositoryMock.Verify(
+            x => x.GetByEmailAsync("user@gmail.com"),
+            Times.Once);
+    }
+    [Fact]
+    public async Task LoginAsync_WhenPasswordRequiresRehash_ReturnsLoginResponse()
+    {
+        var request = new LoginRequest("test@gmail.com", "somePassword123");
+
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "test@gmail.com",
+            Role = UserRole.Client,
+            PasswordHash = "old-hash"
+        };
+
+        var expiresAt = DateTime.UtcNow.AddHours(3);
+
+        _repositoryMock
+            .Setup(x => x.GetByEmailAsync(request.Email))
+            .ReturnsAsync(user);
+
+        _passwordHasherMock
+            .Setup(x => x.VerifyHashedPassword(
+                user,
+                user.PasswordHash,
+                request.Password))
+            .Returns(PasswordVerificationResult.SuccessRehashNeeded);
+
+        _tokenServiceMock
+            .Setup(x => x.GenerateToken(
+                user.Id,
+                user.Email,
+                user.Role))
+            .Returns(("test-token", expiresAt));
+
+        var result = await _userService.LoginAsync(request);
+
+        Assert.Equal("test-token", result.Value.Token);
+        Assert.Equal(expiresAt, result.Value.ExpiresAt);
+        Assert.Equal(user.Id, result.Value.User.Id);
+
+        _tokenServiceMock.Verify(
+            x => x.GenerateToken(user.Id, user.Email, user.Role),
+            Times.Once);
+    }
+    [Fact]
+    public async Task RegisterAsync_TrimsAndNormalizesEmail()
+    {
+        User? savedUser = null;
+
+        _repositoryMock
+            .Setup(x => x.GetByEmailAsync("user@gmail.com"))
+            .ReturnsAsync((User?)null);
+
+        _repositoryMock
+            .Setup(x => x.AddAsync(It.IsAny<User>()))
+            .Callback<User>(user => savedUser = user)
+            .Returns(Task.CompletedTask);
+
+        _passwordHasherMock
+            .Setup(x => x.HashPassword(
+                It.IsAny<User>(),
+                It.IsAny<string>()))
+            .Returns("hashed-password");
+
+        _tokenServiceMock
+            .Setup(x => x.GenerateToken(
+                It.IsAny<Guid>(),
+                It.IsAny<string>(),
+                It.IsAny<UserRole>()))
+            .Returns(("test-token", DateTime.UtcNow.AddHours(3)));
+
+        var request = new RegisterRequest(
+            "  User@Gmail.com  ",
+            "somePassword123",
+            "Name",
+            "Surname",
+            "888-009-888",
+            UserRole.Client);
+
+        var result = await _userService.RegisterAsync(request);
+
+        Assert.Equal(ResultStatus.Success, result.Status);
+        Assert.NotNull(savedUser);
+        Assert.Equal("user@gmail.com", savedUser.Email);
+
+        _repositoryMock.Verify(
+            x => x.GetByEmailAsync("user@gmail.com"),
+            Times.Once);
+    }
+    [Fact]
+    public async Task RegisterAsync_HashesPassword()
+    {
+        User? savedUser = null;
+
+        var request = new RegisterRequest(
+            "user@gmail.com",
+            "somePassword123",
+            "Name",
+            "Surname",
+            "888-009-888",
+            UserRole.Client);
+
+        _repositoryMock
+            .Setup(x => x.GetByEmailAsync(request.Email))
+            .ReturnsAsync((User?)null);
+
+        _repositoryMock
+            .Setup(x => x.AddAsync(It.IsAny<User>()))
+            .Callback<User>(user => savedUser = user)
+            .Returns(Task.CompletedTask);
+
+        _passwordHasherMock
+            .Setup(x => x.HashPassword(
+                It.IsAny<User>(),
+                request.Password))
+            .Returns("hashed-password");
+
+        _tokenServiceMock
+            .Setup(x => x.GenerateToken(
+                It.IsAny<Guid>(),
+                It.IsAny<string>(),
+                It.IsAny<UserRole>()))
+            .Returns(("test-token", DateTime.UtcNow.AddHours(3)));
+
+        var result = await _userService.RegisterAsync(request);
+
+        Assert.Equal(ResultStatus.Success, result.Status);
+        Assert.NotNull(savedUser);
+        Assert.Equal("hashed-password", savedUser.PasswordHash);
+
+        _passwordHasherMock.Verify(
+            x => x.HashPassword(savedUser, request.Password),
+            Times.Once);
+    }
+    [Fact]
+    public async Task RegisterAsync_GeneratesTokenWithCorrectUserData()
+    {
+        User? savedUser = null;
+
+        var request = new RegisterRequest(
+            "user@gmail.com",
+            "somePassword123",
+            "Name",
+            "Surname",
+            "888-009-888",
+            UserRole.Courier);
+
+        _repositoryMock
+            .Setup(x => x.GetByEmailAsync(request.Email))
+            .ReturnsAsync((User?)null);
+
+        _repositoryMock
+            .Setup(x => x.AddAsync(It.IsAny<User>()))
+            .Callback<User>(user => savedUser = user)
+            .Returns(Task.CompletedTask);
+
+        _passwordHasherMock
+            .Setup(x => x.HashPassword(
+                It.IsAny<User>(),
+                request.Password))
+            .Returns("hashed-password");
+
+        _tokenServiceMock
+            .Setup(x => x.GenerateToken(
+                It.IsAny<Guid>(),
+                It.IsAny<string>(),
+                It.IsAny<UserRole>()))
+            .Returns(("test-token", DateTime.UtcNow.AddHours(3)));
+
+        var result = await _userService.RegisterAsync(request);
+
+        Assert.Equal(ResultStatus.Success, result.Status);
+        Assert.NotNull(savedUser);
+
+        _tokenServiceMock.Verify(
+            x => x.GenerateToken(
+                savedUser.Id,
+                "user@gmail.com",
+                UserRole.Courier),
+            Times.Once);
+
+        Assert.Equal("test-token", result.Value!.Token);
     }
 }
