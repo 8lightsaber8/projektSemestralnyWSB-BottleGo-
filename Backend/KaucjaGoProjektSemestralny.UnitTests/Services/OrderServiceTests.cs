@@ -139,6 +139,7 @@ public class OrderServiceTests
             MinimumItems = minimumItems
         };
     }
+
     private void SetupClient(Guid clientId)
     {
         var client = CreateUser(
@@ -1322,7 +1323,7 @@ public class OrderServiceTests
     }
 
     [Fact]
-    public async Task CompleteOrderAsync_QuantitiesExceedOrderedQuantity_ReturnsInvalidRequest()
+    public async Task CompleteOrderAsync_QuantitiesExceedOrderedQuantity_CompletesOrder()
     {
         var courier = CreateUser();
         var order = CreatePickedUpOrder(courier.Id);
@@ -1333,8 +1334,7 @@ public class OrderServiceTests
         var result = await _orderService.CompleteOrderAsync(
             order.Id, courier.Id, request);
 
-        Assert.Equal(ResultStatus.InvalidRequest, result.Status);
-        Assert.Equal("ORDER_ITEM_QUANTITY_EXCEEDED", result.Code);
+        Assert.Equal(ResultStatus.Success, result.Status);
     }
 
     [Fact]
@@ -1409,7 +1409,7 @@ public class OrderServiceTests
     }
 
     [Fact]
-    public async Task CompleteOrderAsync_CourierEarningsExceedPickupFee_ReturnsInvalidRequest()
+    public async Task CompleteOrderAsync_CourierEarningsExceedPickupFee_CompletesOrder()
     {
         var courier = CreateUser();
         var order = CreatePickedUpOrder(courier.Id);
@@ -1425,17 +1425,15 @@ public class OrderServiceTests
             courier.Id,
             request);
 
-        Assert.Equal(ResultStatus.InvalidRequest, result.Status);
-        Assert.Equal(
-            "ORDER_COURIER_EARNINGS_EXCEED_PICKUP_FEE",
-            result.Code);
-
-        Assert.Empty(order.LedgerEntries);
+        Assert.Equal(ResultStatus.Success, result.Status);
+        Assert.True(order.PlatformFee < 0);
+        Assert.NotEmpty(order.LedgerEntries);
 
         _orderRepositoryMock.Verify(
             x => x.SaveChangesAsync(),
-            Times.Never);
+            Times.Once);
     }
+
     [Fact]
     public async Task CompleteOrderAsync_CourierEarningsEqualPickupFee_CompletesSuccessfully()
     {
@@ -1462,257 +1460,341 @@ public class OrderServiceTests
 
         Assert.Equal(5, order.LedgerEntries.Count);
 
-        var platformEntry = order.LedgerEntries.Single(
-            x => x.EntryType == LedgerEntryType.PlatformFee);
+        var platformEntry = order.LedgerEntries.Single(x => x.EntryType == LedgerEntryType.PlatformFee);
 
         Assert.Equal(0m, platformEntry.Amount);
     }
+
     [Fact]
-public async Task CancelOrderAsync_EmptyOrderId_ReturnsInvalidRequest()
-{
-    var userId = Guid.NewGuid();
-
-    var result = await _orderService.CancelOrderAsync(
-        Guid.Empty,
-        userId,
-        UserRole.Client);
-
-    Assert.Equal(ResultStatus.InvalidRequest, result.Status);
-    Assert.Equal("ORDER_INVALID_ID", result.Code);
-
-    _orderRepositoryMock.Verify(
-        x => x.GetByIdAsync(It.IsAny<Guid>()),
-        Times.Never);
-}
-
-[Fact]
-public async Task CancelOrderAsync_EmptyUserId_ReturnsInvalidRequest()
-{
-    var orderId = Guid.NewGuid();
-
-    var result = await _orderService.CancelOrderAsync(
-        orderId,
-        Guid.Empty,
-        UserRole.Client);
-
-    Assert.Equal(ResultStatus.InvalidRequest, result.Status);
-    Assert.Equal("USER_INVALID_ID", result.Code);
-
-    _orderRepositoryMock.Verify(
-        x => x.GetByIdAsync(It.IsAny<Guid>()),
-        Times.Never);
-}
-
-[Fact]
-public async Task CancelOrderAsync_InvalidRole_ReturnsForbidden()
-{
-    var orderId = Guid.NewGuid();
-    var userId = Guid.NewGuid();
-
-    var result = await _orderService.CancelOrderAsync(
-        orderId,
-        userId,
-        UserRole.Courier);
-
-    Assert.Equal(ResultStatus.Forbidden, result.Status);
-    Assert.Equal("ORDER_CANCELLATION_FORBIDDEN", result.Code);
-
-    _orderRepositoryMock.Verify(
-        x => x.GetByIdAsync(It.IsAny<Guid>()),
-        Times.Never);
-}
-
-[Fact]
-public async Task CancelOrderAsync_OrderNotFound_ReturnsNotFound()
-{
-    var orderId = Guid.NewGuid();
-    var userId = Guid.NewGuid();
-
-    _orderRepositoryMock
-        .Setup(x => x.GetByIdAsync(orderId))
-        .ReturnsAsync((Order?)null);
-
-    var result = await _orderService.CancelOrderAsync(
-        orderId,
-        userId,
-        UserRole.Client);
-
-    Assert.Equal(ResultStatus.NotFound, result.Status);
-    Assert.Equal("ORDER_NOT_FOUND", result.Code);
-}
-
-[Fact]
-public async Task CancelOrderAsync_ClientCancelsAnotherClientsOrder_ReturnsForbidden()
-{
-    var order = CreateOrder();
-    var anotherClientId = Guid.NewGuid();
-
-    _orderRepositoryMock
-        .Setup(x => x.GetByIdAsync(order.Id))
-        .ReturnsAsync(order);
-
-    var result = await _orderService.CancelOrderAsync(
-        order.Id,
-        anotherClientId,
-        UserRole.Client);
-
-    Assert.Equal(ResultStatus.Forbidden, result.Status);
-    Assert.Equal("ORDER_ACCESS_FORBIDDEN", result.Code);
-
-    _orderRepositoryMock.Verify(
-        x => x.SaveChangesAsync(),
-        Times.Never);
-}
-[Theory]
-[InlineData(OrderStatus.PickedUp)]
-[InlineData(OrderStatus.Completed)]
-[InlineData(OrderStatus.Cancelled)]
-public async Task CancelOrderAsync_InvalidOrderStatus_ReturnsConflict(
-    OrderStatus status)
-{
-    var clientId = Guid.NewGuid();
-    var order = CreateOrder(clientId: clientId);
-
-    order.Status = status;
-
-    _orderRepositoryMock
-        .Setup(x => x.GetByIdAsync(order.Id))
-        .ReturnsAsync(order);
-
-    var result = await _orderService.CancelOrderAsync(
-        order.Id,
-        clientId,
-        UserRole.Client);
-
-    Assert.Equal(ResultStatus.Conflict, result.Status);
-    Assert.Equal("ORDER_CANNOT_BE_CANCELLED", result.Code);
-
-    _orderRepositoryMock.Verify(
-        x => x.SaveChangesAsync(),
-        Times.Never);
-}
-[Fact]
-public async Task CancelOrderAsync_ClientCancelsCreatedOrder_ReturnsSuccess()
-{
-    var clientId = Guid.NewGuid();
-    var order = CreateOrder(clientId: clientId);
-
-    order.Status = OrderStatus.Created;
-
-    _orderRepositoryMock
-        .Setup(x => x.GetByIdAsync(order.Id))
-        .ReturnsAsync(order);
-
-    var result = await _orderService.CancelOrderAsync(
-        order.Id,
-        clientId,
-        UserRole.Client);
-
-    Assert.True(result.IsSuccess);
-    Assert.Equal(OrderStatus.Cancelled, order.Status);
-    Assert.NotNull(order.CancelledAt);
-
-    Assert.Equal(order.Id, result.Value!.Id);
-    Assert.Equal(OrderStatus.Cancelled, result.Value.Status);
-
-    _orderRepositoryMock.Verify(
-        x => x.SaveChangesAsync(),
-        Times.Once);
-}
-[Fact]
-public async Task CancelOrderAsync_AdminCancelsAssignedOrder_ReturnsSuccess()
-{
-    var adminId = Guid.NewGuid();
-    var order = CreateOrder();
-
-    order.Status = OrderStatus.Assigned;
-
-    _orderRepositoryMock
-        .Setup(x => x.GetByIdAsync(order.Id))
-        .ReturnsAsync(order);
-
-    var result = await _orderService.CancelOrderAsync(
-        order.Id,
-        adminId,
-        UserRole.Admin);
-
-    Assert.True(result.IsSuccess);
-    Assert.Equal(OrderStatus.Cancelled, order.Status);
-    Assert.NotNull(order.CancelledAt);
-
-    Assert.Equal(order.Id, result.Value!.Id);
-    Assert.Equal(OrderStatus.Cancelled, result.Value.Status);
-
-    _orderRepositoryMock.Verify(
-        x => x.SaveChangesAsync(),
-        Times.Once);
-}
-[Fact]
-public async Task GetAvailableOrdersAsync_ReturnsAvailableOrders()
-{
-    var orders = new List<Order>
+    public async Task CancelOrderAsync_EmptyOrderId_ReturnsInvalidRequest()
     {
-        CreateOrder(),
-        CreateOrder()
-    };
+        var userId = Guid.NewGuid();
 
-    _orderRepositoryMock
-        .Setup(x => x.GetAvailableAsync())
-        .ReturnsAsync(orders);
+        var result = await _orderService.CancelOrderAsync(
+            Guid.Empty,
+            userId,
+            UserRole.Client);
 
-    var result = await _orderService.GetAvailableOrdersAsync();
+        Assert.Equal(ResultStatus.InvalidRequest, result.Status);
+        Assert.Equal("ORDER_INVALID_ID", result.Code);
 
-    Assert.Equal(2, result.Count);
+        _orderRepositoryMock.Verify(
+            x => x.GetByIdAsync(It.IsAny<Guid>()),
+            Times.Never);
+    }
 
-    Assert.Equal(orders[0].Id, result[0].Id);
-    Assert.Equal(orders[1].Id, result[1].Id);
+    [Fact]
+    public async Task CancelOrderAsync_EmptyUserId_ReturnsInvalidRequest()
+    {
+        var orderId = Guid.NewGuid();
 
-    Assert.All(result, order =>
-        Assert.Equal(OrderStatus.Created, order.Status));
+        var result = await _orderService.CancelOrderAsync(
+            orderId,
+            Guid.Empty,
+            UserRole.Client);
 
-    _orderRepositoryMock.Verify(
-        x => x.GetAvailableAsync(),
-        Times.Once);
-}
-[Fact]
-public async Task GetAvailableOrdersAsync_NoOrders_ReturnsEmptyList()
-{
-    _orderRepositoryMock
-        .Setup(x => x.GetAvailableAsync())
-        .ReturnsAsync(new List<Order>());
+        Assert.Equal(ResultStatus.InvalidRequest, result.Status);
+        Assert.Equal("USER_INVALID_ID", result.Code);
 
-    var result = await _orderService.GetAvailableOrdersAsync();
+        _orderRepositoryMock.Verify(
+            x => x.GetByIdAsync(It.IsAny<Guid>()),
+            Times.Never);
+    }
 
-    Assert.NotNull(result);
-    Assert.Empty(result);
+    [Fact]
+    public async Task CancelOrderAsync_InvalidRole_ReturnsForbidden()
+    {
+        var orderId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
 
-    _orderRepositoryMock.Verify(
-        x => x.GetAvailableAsync(),
-        Times.Once);
-}
-[Fact]
-public async Task GetAvailableOrdersAsync_MapsFinancialValuesToMinorUnits()
-{
-    var order = CreateOrder();
+        var result = await _orderService.CancelOrderAsync(
+            orderId,
+            userId,
+            UserRole.Courier);
 
-    order.TariffFee = 12.50m;
-    order.DepositAmount = 20m;
-    order.CourierEarnings = 7.40m;
-    order.PlatformFee = 5.10m;
-    order.PickupFee = 12.50m;
+        Assert.Equal(ResultStatus.Forbidden, result.Status);
+        Assert.Equal("ORDER_CANCELLATION_FORBIDDEN", result.Code);
 
-    _orderRepositoryMock
-        .Setup(x => x.GetAvailableAsync())
-        .ReturnsAsync(new List<Order> { order });
+        _orderRepositoryMock.Verify(
+            x => x.GetByIdAsync(It.IsAny<Guid>()),
+            Times.Never);
+    }
 
-    var result = await _orderService.GetAvailableOrdersAsync();
+    [Fact]
+    public async Task CancelOrderAsync_OrderNotFound_ReturnsNotFound()
+    {
+        var orderId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
 
-    var response = Assert.Single(result);
+        _orderRepositoryMock
+            .Setup(x => x.GetByIdAsync(orderId))
+            .ReturnsAsync((Order?)null);
 
-    Assert.Equal(1250L, response.TarifFeeMinor);
-    Assert.Equal(2000L, response.DepositAmountMinor);
-    Assert.Equal(740L, response.CourierEarningsMinor);
-    Assert.Equal(510L, response.PlatformFeeMinor);
-    Assert.Equal(1250L, response.PickupFeeMinor);
-}
+        var result = await _orderService.CancelOrderAsync(
+            orderId,
+            userId,
+            UserRole.Client);
+
+        Assert.Equal(ResultStatus.NotFound, result.Status);
+        Assert.Equal("ORDER_NOT_FOUND", result.Code);
+    }
+
+    [Fact]
+    public async Task CancelOrderAsync_ClientCancelsAnotherClientsOrder_ReturnsForbidden()
+    {
+        var order = CreateOrder();
+        var anotherClientId = Guid.NewGuid();
+
+        _orderRepositoryMock
+            .Setup(x => x.GetByIdAsync(order.Id))
+            .ReturnsAsync(order);
+
+        var result = await _orderService.CancelOrderAsync(
+            order.Id,
+            anotherClientId,
+            UserRole.Client);
+
+        Assert.Equal(ResultStatus.Forbidden, result.Status);
+        Assert.Equal("ORDER_ACCESS_FORBIDDEN", result.Code);
+
+        _orderRepositoryMock.Verify(
+            x => x.SaveChangesAsync(),
+            Times.Never);
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.PickedUp)]
+    [InlineData(OrderStatus.Completed)]
+    [InlineData(OrderStatus.Cancelled)]
+    public async Task CancelOrderAsync_InvalidOrderStatus_ReturnsConflict(
+        OrderStatus status)
+    {
+        var clientId = Guid.NewGuid();
+        var order = CreateOrder(clientId: clientId);
+
+        order.Status = status;
+
+        _orderRepositoryMock
+            .Setup(x => x.GetByIdAsync(order.Id))
+            .ReturnsAsync(order);
+
+        var result = await _orderService.CancelOrderAsync(
+            order.Id,
+            clientId,
+            UserRole.Client);
+
+        Assert.Equal(ResultStatus.Conflict, result.Status);
+        Assert.Equal("ORDER_CANNOT_BE_CANCELLED", result.Code);
+
+        _orderRepositoryMock.Verify(
+            x => x.SaveChangesAsync(),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task CancelOrderAsync_ClientCancelsCreatedOrder_ReturnsSuccess()
+    {
+        var clientId = Guid.NewGuid();
+        var order = CreateOrder(clientId: clientId);
+
+        order.Status = OrderStatus.Created;
+
+        _orderRepositoryMock
+            .Setup(x => x.GetByIdAsync(order.Id))
+            .ReturnsAsync(order);
+
+        var result = await _orderService.CancelOrderAsync(
+            order.Id,
+            clientId,
+            UserRole.Client);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(OrderStatus.Cancelled, order.Status);
+        Assert.NotNull(order.CancelledAt);
+
+        Assert.Equal(order.Id, result.Value!.Id);
+        Assert.Equal(OrderStatus.Cancelled, result.Value.Status);
+
+        _orderRepositoryMock.Verify(
+            x => x.SaveChangesAsync(),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task CancelOrderAsync_AdminCancelsAssignedOrder_ReturnsSuccess()
+    {
+        var adminId = Guid.NewGuid();
+        var order = CreateOrder();
+
+        order.Status = OrderStatus.Assigned;
+
+        _orderRepositoryMock
+            .Setup(x => x.GetByIdAsync(order.Id))
+            .ReturnsAsync(order);
+
+        var result = await _orderService.CancelOrderAsync(
+            order.Id,
+            adminId,
+            UserRole.Admin);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(OrderStatus.Cancelled, order.Status);
+        Assert.NotNull(order.CancelledAt);
+
+        Assert.Equal(order.Id, result.Value!.Id);
+        Assert.Equal(OrderStatus.Cancelled, result.Value.Status);
+
+        _orderRepositoryMock.Verify(
+            x => x.SaveChangesAsync(),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task GetAvailableOrdersAsync_ReturnsAvailableOrders()
+    {
+        var orders = new List<Order>
+        {
+            CreateOrder(),
+            CreateOrder()
+        };
+
+        _orderRepositoryMock
+            .Setup(x => x.GetAvailableAsync())
+            .ReturnsAsync(orders);
+
+        var result = await _orderService.GetAvailableOrdersAsync();
+
+        Assert.Equal(2, result.Count);
+
+        Assert.Equal(orders[0].Id, result[0].Id);
+        Assert.Equal(orders[1].Id, result[1].Id);
+
+        Assert.All(result, order =>
+            Assert.Equal(OrderStatus.Created, order.Status));
+
+        _orderRepositoryMock.Verify(
+            x => x.GetAvailableAsync(),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task GetAvailableOrdersAsync_NoOrders_ReturnsEmptyList()
+    {
+        _orderRepositoryMock
+            .Setup(x => x.GetAvailableAsync())
+            .ReturnsAsync(new List<Order>());
+
+        var result = await _orderService.GetAvailableOrdersAsync();
+
+        Assert.NotNull(result);
+        Assert.Empty(result);
+
+        _orderRepositoryMock.Verify(
+            x => x.GetAvailableAsync(),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task GetAvailableOrdersAsync_MapsFinancialValuesToMinorUnits()
+    {
+        var order = CreateOrder();
+
+        order.TariffFee = 12.50m;
+        order.DepositAmount = 20m;
+        order.CourierEarnings = 7.40m;
+        order.PlatformFee = 5.10m;
+        order.PickupFee = 12.50m;
+
+        _orderRepositoryMock
+            .Setup(x => x.GetAvailableAsync())
+            .ReturnsAsync(new List<Order> { order });
+
+        var result = await _orderService.GetAvailableOrdersAsync();
+
+        var response = Assert.Single(result);
+
+        Assert.Equal(1250L, response.TarifFeeMinor);
+        Assert.Equal(2000L, response.DepositAmountMinor);
+        Assert.Equal(740L, response.CourierEarningsMinor);
+        Assert.Equal(510L, response.PlatformFeeMinor);
+        Assert.Equal(1250L, response.PickupFeeMinor);
+    }
+
+    [Fact]
+    public async Task CompleteOrderAsync_PlusTariffWith100AcceptedUnits_CalculatesNegativePlatformFee()
+    {
+        var courier = CreateUser();
+        var order = CreatePickedUpOrder(courier.Id);
+
+        // TariffFee — сохранённая стоимость забора для этого заказа.
+        order.TariffFee = 7.99m;
+        order.OrderItems.First().Quantity = 100;
+
+        var request = CreateCompletionRequest(order, 100, 0);
+
+        SetupCompletionScenario(order, courier);
+
+        var result = await _orderService.CompleteOrderAsync(
+            order.Id,
+            courier.Id,
+            request);
+
+        Assert.True(result.IsSuccess);
+
+        Assert.Equal(50m, order.DepositAmount);
+        Assert.Equal(11m, order.CourierEarnings);
+        Assert.Equal(7.99m, order.PickupFee);
+        Assert.Equal(-3.01m, order.PlatformFee);
+
+        Assert.Equal(5, order.LedgerEntries.Count);
+        Assert.Equal(0m, order.LedgerEntries.Sum(x => x.Amount));
+
+        Assert.Contains(order.LedgerEntries,
+            x => x.EntryType == LedgerEntryType.PlatformFee
+                 && x.Amount == -3.01m
+                 && x.UserId == null);
+
+        _orderRepositoryMock.Verify(
+            x => x.SaveChangesAsync(),
+            Times.Once);
+    }
+    [Fact]
+    public async Task CompleteOrderAsync_ZeroAcceptedUnits_CalculatesNegativePlatformFee()
+    {
+        var courier = CreateUser();
+        var order = CreatePickedUpOrder(courier.Id);
+
+        var request = CreateCompletionRequest(order, 0, 0);
+
+        SetupCompletionScenario(order, courier);
+
+        var result = await _orderService.CompleteOrderAsync(
+            order.Id,
+            courier.Id,
+            request);
+
+        Assert.True(result.IsSuccess);
+
+        Assert.Equal(0m, order.DepositAmount);
+        Assert.Equal(7m, order.CourierEarnings);
+        Assert.Equal(0m, order.PickupFee);
+        Assert.Equal(-7m, order.PlatformFee);
+
+        Assert.Equal(5, order.LedgerEntries.Count);
+        Assert.Equal(0m, order.LedgerEntries.Sum(x => x.Amount));
+
+        Assert.Contains(order.LedgerEntries,
+            x => x.EntryType == LedgerEntryType.CourierPayment
+                 && x.Amount == 7m
+                 && x.UserId == courier.Id);
+
+        Assert.Contains(order.LedgerEntries,
+            x => x.EntryType == LedgerEntryType.PlatformFee
+                 && x.Amount == -7m
+                 && x.UserId == null);
+
+        _orderRepositoryMock.Verify(
+            x => x.SaveChangesAsync(),
+            Times.Once);
+    }
 }

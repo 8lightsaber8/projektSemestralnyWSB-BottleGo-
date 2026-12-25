@@ -186,6 +186,26 @@ namespace KaucjaGoProjektSemestralny.Migrations
                         .IsUnique();
 
                     b.ToTable("Tariffs");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Code = "BASIC",
+                            MinimumItems = 50,
+                            MonthlyFee = 0.00m,
+                            Name = "Basic",
+                            PickupFee = 12.99m
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Code = "PLUS",
+                            MinimumItems = 20,
+                            MonthlyFee = 19.99m,
+                            Name = "Plus",
+                            PickupFee = 7.99m
+                        });
                 });
 
             modelBuilder.Entity("KaucjaGoProjektSemestralny.Entities.User", b =>

@@ -13,6 +13,25 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Tariff>().HasData(
+            new Tariff
+            {
+                Id = Guid.Parse("11111111-1111-1111-1111-111111111111"),
+                Code = "BASIC",
+                Name = "Basic",
+                MonthlyFee = 0.00m,
+                PickupFee = 12.99m,
+                MinimumItems = 50
+            },
+            new Tariff
+            {
+                Id = Guid.Parse("22222222-2222-2222-2222-222222222222"),
+                Code = "PLUS",
+                Name = "Plus",
+                MonthlyFee = 19.99m,
+                PickupFee = 7.99m,
+                MinimumItems = 20
+            });
         modelBuilder.Entity<Order>()
             .HasOne(o => o.Client)
             .WithMany(u => u.ClientOrders)

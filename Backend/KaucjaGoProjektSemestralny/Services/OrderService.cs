@@ -396,16 +396,6 @@ public class OrderService : IOrderService
                 "All order items must be included.",
                 "ORDER_COMPLETION_ITEMS_INCOMPLETE");
 
-        foreach (var item in order.OrderItems)
-        {
-            var result = request.Items[item.Id];
-
-            if ((long)result.AcceptedQuantity + result.RejectedQuantity > item.Quantity)
-                return Result<OrderResponse>.Failure(
-                    ResultStatus.InvalidRequest,
-                    $"Accepted and rejected quantities cannot exceed the ordered quantity for item {item.Id}.",
-                    "ORDER_ITEM_QUANTITY_EXCEEDED");
-        }
 
         var total = order.OrderItems.Sum(item =>
             request.Items[item.Id].AcceptedQuantity * item.DepositPerUnit);
@@ -416,11 +406,6 @@ public class OrderService : IOrderService
         var pickupFee = Math.Min(order.TariffFee.Value, total);
         var courierEarnings = 7.00m + 0.04m * totalAcceptedQuantity;
 
-        if (courierEarnings > pickupFee)
-            return Result<OrderResponse>.Failure(
-                ResultStatus.InvalidRequest,
-                "Courier earnings cannot exceed the pickup fee.",
-                "ORDER_COURIER_EARNINGS_EXCEED_PICKUP_FEE");
 
         foreach (var item in order.OrderItems)
         {
