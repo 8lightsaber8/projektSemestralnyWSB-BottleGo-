@@ -1,6 +1,8 @@
 import '@fontsource/archivo-black';
 import '@fontsource-variable/source-sans-3';
 import '@/app/styles/global.css';
+import '@/shared/config/env';
+import '@/app/config/api';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
