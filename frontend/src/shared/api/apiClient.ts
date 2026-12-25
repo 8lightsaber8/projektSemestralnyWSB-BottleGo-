@@ -73,7 +73,7 @@ function post<T>(path: string, body?: unknown, options?: ClientOptions) {
   return request<T>(path, { ...options, body, method: 'POST' });
 }
 
-function put<T>(path: string, body: object, options?: ClientOptions) {
+function put<T>(path: string, body: unknown, options?: ClientOptions) {
   return request<T>(path, { ...options, body, method: 'PUT' });
 }
 
