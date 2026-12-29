@@ -5,7 +5,7 @@ import { env } from '@/shared/config/env';
 
 const TARIFFS: TariffDto[] = [
   {
-    id: '14369f00-ca9a-4e70-b679-cdf45ebed165',
+    id: '11111111-1111-1111-1111-111111111111',
     name: 'Basic',
     code: 'BASIC',
     monthlyFeeMinor: 0,
@@ -13,7 +13,7 @@ const TARIFFS: TariffDto[] = [
     minimumItems: 50,
   },
   {
-    id: 'e71eb73f-77e5-4dac-a0ff-c096a79b1c70',
+    id: '22222222-2222-2222-2222-222222222222',
     name: 'Plus',
     code: 'PLUS',
     monthlyFeeMinor: 1999,
