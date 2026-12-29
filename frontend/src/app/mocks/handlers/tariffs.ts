@@ -22,7 +22,7 @@ const TARIFFS: TariffDto[] = [
   },
 ];
 
-export const handlers = [
+export const tariffHandlers = [
   http.get(`${env.apiUrl}/api/tariffs`, () => {
     return HttpResponse.json(TARIFFS);
   }),
