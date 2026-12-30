@@ -38,3 +38,45 @@ export type AuthResponseDto = {
   expiresAt: string;
   user: UserDto;
 };
+
+export type PackagingType = 'PlasticBottle' | 'MetalCan' | 'ReusableGlassBottle';
+
+export type OrderStatus = 'Created' | 'Assigned' | 'PickedUp' | 'Completed' | 'Cancelled';
+
+export type OrderItemDto = {
+  id: string;
+  packagingType: PackagingType;
+  quantity: number;
+  depositPerUnitMinor: number;
+  acceptedQuantity: number | null;
+  rejectedQuantity: number | null;
+};
+
+export type OrderDto = {
+  id: string;
+  clientId: string;
+  tariffId: string;
+  status: OrderStatus;
+  street: string;
+  city: string;
+  postalCode: string;
+  notes: string | null;
+  orderItems: OrderItemDto[];
+  depositAmountMinor: number | null;
+  pickupFeeMinor: number | null;
+  courierEarningsMinor: number | null;
+  platformFeeMinor: number | null;
+  createdAt: string;
+  assignedAt: string | null;
+  pickedUpAt: string | null;
+  completedAt: string | null;
+};
+
+export type CreateOrderRequestDto = {
+  tariffId: string;
+  street: string;
+  city: string;
+  postalCode: string;
+  notes: string | null;
+  items: Pick<OrderItemDto, 'packagingType' | 'quantity'>[];
+};
