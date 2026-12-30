@@ -3,41 +3,11 @@ import { http, HttpResponse } from 'msw/http';
 import type { AuthResponseDto, LoginRequestDto, RegisterRequestDto, UserDto } from '@/shared/api';
 import { env } from '@/shared/config/env';
 
-type MockUser = UserDto & {
-  password: string;
-};
-
-type ErrorResponseParams = {
-  title: string;
-  status: number;
-  detail: string;
-  code: string;
-};
+import { createErrorResponse } from '../lib/createErrorResponse';
+import { createMockToken, findCurrentUser } from '../lib/token';
+import { type MockUser, users } from '../lib/users';
 
 const TOKEN_LIFETIME_MS = 3 * 60 * 60 * 1000;
-
-const users: MockUser[] = [
-  {
-    id: '33333333-3333-3333-3333-333333333333',
-    email: 'client@example.com',
-    password: 'client-password',
-    firstName: 'Anna',
-    lastName: 'Kowalska',
-    phoneNumber: '+48500100200',
-    role: 'Client',
-    createdAt: '2026-12-01T10:00:00.000Z',
-  },
-  {
-    id: '44444444-4444-4444-4444-444444444444',
-    email: 'courier@example.com',
-    password: 'courier-password',
-    firstName: 'Piotr',
-    lastName: 'Nowak',
-    phoneNumber: null,
-    role: 'Courier',
-    createdAt: '2026-12-01T10:00:00.000Z',
-  },
-];
 
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -57,14 +27,10 @@ function toUserDto(user: MockUser): UserDto {
 
 function createAuthResponse(user: MockUser): AuthResponseDto {
   return {
-    token: `mock-token-${user.id}`,
+    token: createMockToken(user.id),
     expiresAt: new Date(Date.now() + TOKEN_LIFETIME_MS).toISOString(),
     user: toUserDto(user),
   };
-}
-
-function createErrorResponse({ title, status, detail, code }: ErrorResponseParams) {
-  return HttpResponse.json({ title, status, detail, code }, { status });
 }
 
 export const authHandlers = [
@@ -114,8 +80,7 @@ export const authHandlers = [
   }),
 
   http.get(`${env.apiUrl}/api/auth/me`, ({ request }) => {
-    const header = request.headers.get('Authorization');
-    const currentUser = users.find(({ id }) => header === `Bearer mock-token-${id}`);
+    const currentUser = findCurrentUser(request);
 
     if (!currentUser) {
       return new HttpResponse(null, { status: 401 });
