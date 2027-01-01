@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/formatMoney';
 
-import { type Plan, PLANS } from '../model';
+import type { Plan } from '../model';
 
 import styles from './PlanComparisonTable.module.css';
 
@@ -13,6 +13,7 @@ export type PlanComparisonRow = {
 };
 
 export type PlanComparisonTableProps = {
+  plans: Plan[];
   rows: PlanComparisonRow[];
   label: string;
   cornerLabel?: string;
@@ -25,7 +26,7 @@ function formatMonthlyPrice(priceMinor: number): string {
 }
 
 export function PlanComparisonTable(props: PlanComparisonTableProps) {
-  const { rows, label, cornerLabel, showPrices = false, highlightFeatured = false } = props;
+  const { plans, rows, label, cornerLabel, showPrices = false, highlightFeatured = false } = props;
 
   function getFeaturedClassName(plan: Plan) {
     return cn(highlightFeatured && plan.isFeatured && styles.featured);
@@ -43,7 +44,7 @@ export function PlanComparisonTable(props: PlanComparisonTableProps) {
             ) : (
               <td className={styles.corner} />
             )}
-            {PLANS.map(plan => (
+            {plans.map(plan => (
               <th key={plan.id} scope="col" className={cn(styles.planHeader, getFeaturedClassName(plan))}>
                 {showPrices ? (
                   <>
@@ -64,7 +65,7 @@ export function PlanComparisonTable(props: PlanComparisonTableProps) {
               <th scope="row" className={styles.rowHeader}>
                 {rowLabel}
               </th>
-              {PLANS.map(plan => (
+              {plans.map(plan => (
                 <td key={plan.id} className={getFeaturedClassName(plan)}>
                   {getValue(plan)}
                 </td>
