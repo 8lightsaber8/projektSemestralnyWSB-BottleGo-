@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-import { type Plan, PLANS } from '@/entities/plan';
+import type { Plan } from '@/entities/plan';
 import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/formatMoney';
@@ -27,11 +27,15 @@ function getPlanFeatures(plan: Plan): string[] {
   return features;
 }
 
-export function PlanCards() {
+type PlanCardsProps = {
+  plans: Plan[];
+};
+
+export function PlanCards({ plans }: PlanCardsProps) {
   return (
     <Section aria-label="Plans">
       <ul className={styles.list}>
-        {PLANS.map(plan => (
+        {plans.map(plan => (
           <li key={plan.id} className={cn(styles.card, plan.isFeatured && styles.featured)}>
             <div className={styles.top}>
               <div className={styles.titleRow}>

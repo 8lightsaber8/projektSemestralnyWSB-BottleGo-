@@ -20,12 +20,21 @@ const COMPARISON_ROWS: PlanComparisonRow[] = [
   { label: 'Deposit returned in full', getValue: () => renderYesNo(true) },
 ];
 
-export function PlanComparison() {
+type PlanComparisonProps = {
+  plans: Plan[];
+};
+
+export function PlanComparison({ plans }: PlanComparisonProps) {
   return (
     <Section className={styles.section}>
       <div className={styles.inner}>
         <SectionHeading title="Compare in detail" />
-        <PlanComparisonTable rows={COMPARISON_ROWS} label="Detailed plans comparison" cornerLabel="Feature" />
+        <PlanComparisonTable
+          plans={plans}
+          rows={COMPARISON_ROWS}
+          label="Detailed plans comparison"
+          cornerLabel="Feature"
+        />
       </div>
     </Section>
   );
